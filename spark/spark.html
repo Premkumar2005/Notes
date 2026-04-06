@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PySpark Complete Tutorial</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3250;
+    --accent: #5c7cfa;
+    --accent2: #63e6be;
+    --accent3: #ffa94d;
+    --accent4: #f783ac;
+    --text: #e2e8f0;
+    --text-muted: #8b9ab5;
+    --code-bg: #111827;
+    --green: #51cf66;
+    --yellow: #ffd43b;
+    --red: #ff6b6b;
+    --purple: #cc5de8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+
+  /* HEADER */
+  .header { background: linear-gradient(135deg, #1a1d27 0%, #0f1117 100%); border-bottom: 1px solid var(--border); padding: 24px 32px; display: flex; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 100; }
+  .header-logo { font-size: 28px; }
+  .header-title { font-size: 22px; font-weight: 700; color: var(--accent); }
+  .header-sub { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+  /* LAYOUT */
+  .layout { display: flex; min-height: calc(100vh - 73px); }
+
+  /* SIDEBAR */
+  .sidebar { width: 270px; min-width: 270px; background: var(--surface); border-right: 1px solid var(--border); padding: 16px 0; position: sticky; top: 73px; height: calc(100vh - 73px); overflow-y: auto; }
+  .sidebar-title { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; color: var(--text-muted); padding: 8px 20px 4px; text-transform: uppercase; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 20px; cursor: pointer; font-size: 13px; color: var(--text-muted); border-left: 3px solid transparent; transition: all 0.15s; }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: rgba(92,124,250,0.12); color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+  .nav-badge { margin-left: auto; background: var(--surface2); color: var(--text-muted); font-size: 10px; padding: 2px 6px; border-radius: 10px; }
+
+  /* MAIN CONTENT */
+  .main { flex: 1; padding: 32px; max-width: 1000px; overflow: hidden; }
+
+  /* TOPIC SECTIONS */
+  .topic { display: none; }
+  .topic.active { display: block; }
+
+  /* SECTION HEADER */
+  .section-header { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .section-icon { font-size: 32px; }
+  .section-title { font-size: 26px; font-weight: 700; color: var(--text); }
+  .section-desc { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
+
+  /* EXPLANATION BOX */
+  .explain-box { background: rgba(92,124,250,0.08); border: 1px solid rgba(92,124,250,0.25); border-radius: 10px; padding: 16px 20px; margin-bottom: 20px; }
+  .explain-box .explain-title { font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+  .explain-box p { font-size: 14px; color: var(--text-muted); line-height: 1.7; }
+  .explain-box ul { font-size: 14px; color: var(--text-muted); line-height: 1.8; padding-left: 20px; margin-top: 6px; }
+
+  /* TIP BOX */
+  .tip-box { background: rgba(99,230,190,0.07); border: 1px solid rgba(99,230,190,0.25); border-radius: 10px; padding: 14px 18px; margin: 14px 0; display: flex; gap: 12px; }
+  .tip-box .tip-icon { font-size: 18px; flex-shrink: 0; }
+  .tip-box p { font-size: 13px; color: #a3f4d8; line-height: 1.6; }
+
+  /* WARNING BOX */
+  .warn-box { background: rgba(255,169,77,0.08); border: 1px solid rgba(255,169,77,0.3); border-radius: 10px; padding: 14px 18px; margin: 14px 0; display: flex; gap: 12px; }
+  .warn-box .warn-icon { font-size: 18px; flex-shrink: 0; }
+  .warn-box p { font-size: 13px; color: #ffd59e; line-height: 1.6; }
+
+  /* CODE BLOCK */
+  .code-block { margin: 14px 0 20px; }
+  .code-label { font-size: 11px; font-weight: 700; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .code-label .tag { padding: 2px 8px; border-radius: 4px; font-size: 10px; }
+  .tag-basic { background: rgba(92,124,250,0.2); color: var(--accent); }
+  .tag-example { background: rgba(99,230,190,0.15); color: var(--accent2); }
+  .tag-advanced { background: rgba(204,93,232,0.15); color: var(--purple); }
+  pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; overflow-x: auto; font-family: 'Fira Code', 'Cascadia Code', 'Consolas', monospace; font-size: 13px; line-height: 1.7; }
+  .kw { color: #c792ea; }
+  .fn { color: #82aaff; }
+  .st { color: #c3e88d; }
+  .cm { color: #546e7a; font-style: italic; }
+  .nm { color: #f78c6c; }
+  .op { color: #89ddff; }
+  .pn { color: var(--text); }
+
+  /* COMPARISON TABLE */
+  .compare-table { width: 100%; border-collapse: collapse; margin: 14px 0 20px; font-size: 13px; }
+  .compare-table th { background: var(--surface2); color: var(--accent); font-weight: 700; padding: 10px 14px; text-align: left; border: 1px solid var(--border); }
+  .compare-table td { padding: 9px 14px; border: 1px solid var(--border); color: var(--text-muted); vertical-align: top; }
+  .compare-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+
+  /* SUB-SECTION */
+  .sub-section { margin: 28px 0; }
+  .sub-title { font-size: 17px; font-weight: 700; color: var(--accent2); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .sub-title::before { content: ''; display: inline-block; width: 3px; height: 18px; background: var(--accent2); border-radius: 2px; }
+
+  /* SCENARIO LABEL */
+  .scenario { background: var(--surface2); border-radius: 8px; padding: 4px 10px; font-size: 11px; font-weight: 700; color: var(--accent3); letter-spacing: 0.5px; display: inline-block; margin-bottom: 8px; }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: var(--border); margin: 32px 0; }
+
+  /* CHIPS */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .chip { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; background: var(--surface2); border: 1px solid var(--border); color: var(--text-muted); }
+
+  /* FOOTER */
+  .content-footer { margin-top: 40px; padding: 20px; background: var(--surface); border-radius: 12px; text-align: center; color: var(--text-muted); font-size: 13px; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  @media (max-width: 768px) {
+    .layout { flex-direction: column; }
+    .sidebar { width: 100%; min-width: 100%; height: auto; position: static; display: flex; flex-wrap: wrap; gap: 4px; padding: 10px; }
+    .nav-item { border-left: none; border-bottom: 2px solid transparent; border-radius: 6px; }
+    .nav-item.active { border-bottom-color: var(--accent); }
+    .main { padding: 20px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">⚡</div>
+  <div>
+    <div class="header-title">PySpark Complete Reference Tutorial</div>
+    <div class="header-sub">Full API coverage · Explained with examples · Toggle by topic</div>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-title">Topics</div>
+    <div class="nav-item active" onclick="showTopic('reading')"><span class="nav-icon">📥</span> Data Reading <span class="nav-badge">4</span></div>
+    <div class="nav-item" onclick="showTopic('schema')"><span class="nav-icon">🗂️</span> Schema Definition <span class="nav-badge">3</span></div>
+    <div class="nav-item" onclick="showTopic('select')"><span class="nav-icon">🔍</span> Select & Alias</div>
+    <div class="nav-item" onclick="showTopic('filter')"><span class="nav-icon">🔎</span> Filter / Where <span class="nav-badge">3</span></div>
+    <div class="nav-item" onclick="showTopic('withcol')"><span class="nav-icon">➕</span> withColumn</div>
+    <div class="nav-item" onclick="showTopic('rename')"><span class="nav-icon">✏️</span> Rename & Cast</div>
+    <div class="nav-item" onclick="showTopic('sort')"><span class="nav-icon">↕️</span> Sort & Limit</div>
+    <div class="nav-item" onclick="showTopic('drop')"><span class="nav-icon">🗑️</span> Drop & Dedup</div>
+    <div class="nav-item" onclick="showTopic('union')"><span class="nav-icon">🔗</span> Union</div>
+    <div class="nav-item" onclick="showTopic('string')"><span class="nav-icon">🔡</span> String Functions</div>
+    <div class="nav-item" onclick="showTopic('date')"><span class="nav-icon">📅</span> Date Functions</div>
+    <div class="nav-item" onclick="showTopic('nulls')"><span class="nav-icon">⬜</span> Null Handling</div>
+    <div class="nav-item" onclick="showTopic('array')"><span class="nav-icon">📦</span> Arrays & Explode</div>
+    <div class="nav-item" onclick="showTopic('groupby')"><span class="nav-icon">📊</span> GroupBy & Agg</div>
+    <div class="nav-item" onclick="showTopic('pivot')"><span class="nav-icon">🔄</span> Pivot</div>
+    <div class="nav-item" onclick="showTopic('when')"><span class="nav-icon">🔀</span> When–Otherwise</div>
+    <div class="nav-item" onclick="showTopic('joins')"><span class="nav-icon">🔁</span> Joins</div>
+    <div class="nav-item" onclick="showTopic('window')"><span class="nav-icon">🪟</span> Window Functions</div>
+    <div class="nav-item" onclick="showTopic('udf')"><span class="nav-icon">🧩</span> UDF</div>
+    <div class="nav-item" onclick="showTopic('writing')"><span class="nav-icon">📤</span> Data Writing</div>
+    <div class="nav-item" onclick="showTopic('sql')"><span class="nav-icon">🛢️</span> Spark SQL</div>
+    <div class="nav-item" onclick="showTopic('missing')"><span class="nav-icon">⭐</span> Missing APIs</div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- ═══════════════════════════════════════════════════════ DATA READING -->
+    <div id="topic-reading" class="topic active">
+      <div class="section-header">
+        <div class="section-icon">📥</div>
+        <div>
+          <div class="section-title">Data Reading</div>
+          <div class="section-desc">Reading CSV, JSON, Parquet and other formats into Spark DataFrames</div>
+        </div>
+      </div>
+
+      <div class="explain-box">
+        <div class="explain-title">📖 How Spark reads data</div>
+        <p>Spark uses a unified <strong>DataFrameReader</strong> API (<code>spark.read</code>) for all formats. You chain options before calling <code>.load(path)</code>. Key options apply across formats.</p>
+      </div>
+
+      <div class="sub-section">
+        <div class="sub-title">Reading CSV</div>
+        <div class="code-block">
+          <div class="code-label"><span class="tag tag-basic">BASIC</span> CSV read with options</div>
+<pre><span class="cm"># Most common CSV read pattern</span>
+df <span class="op">=</span> spark.read.<span class="fn">format</span>(<span class="st">'csv'</span>) \
+    .<span class="fn">option</span>(<span class="st">'inferSchema'</span>, <span class="kw">True</span>) \   <span class="cm"># auto-detect column types</span>
+    .<span class="fn">option</span>(<span class="st">'header'</span>, <span class="kw">True</span>) \         <span class="cm"># first row = column names</span>
+    .<span class="fn">load</span>(<span class="st">'/FileStore/tables/BigMart_Sales.csv'</span>)
+
+df.<span class="fn">display</span>()
+
+<span class="cm"># Shorthand using spark.read.csv()</span>
+df <span class="op">=</span> spark.read.<span class="fn">csv</span>(<span class="st">'/path/file.csv'</span>, header<span class="op">=</span><span class="kw">True</span>, inferSchema<span class="op">=</span><span class="kw">True</span>)</pre>
+        </div>
+        <div class="tip-box"><div class="tip-icon">💡</div><p><strong>inferSchema</strong> triggers an extra pass over the data. For production, always define the schema explicitly to save time and avoid surprises.</p></div>
+        <div class="code-block">
+          <div class="code-label"><span class="tag tag-example">MORE OPTIONS</span> Useful CSV options</div>
+<pre><span class="cm"># Handle custom delimiters, quotes, null values</span>
+df <span class="op">=</span> spark.read.<span class="fn">format</span>(<span class="st">'csv'</span>) \
+    .<span class="fn">option</span>(<span class="st">'header'</span>, <span class="kw">True</span>) \
+    .<span class="fn">option</span>(<span class="st">'inferSchema'</span>, <span class="kw">True</span>) \
+    .<span class="fn">option</span>(<span class="st">'sep'</span>, <span class="st">'|'</span>) \           <span class="cm"># pipe-delimited</span>
+    .<span class="fn">option</span>(<span class="st">'nullValue'</span>, <span class="st">'NA'</span>) \    <span class="cm"># treat "NA" strings as null</span>
+    .<span class="fn">option</span>(<span class="st">'quote'</span>, <span class="st">'"'</span>) \          <span class="cm"># quote character</span>
+    .<span class="fn">option</span>(<span class="st">'escape'</span>, <span class="st">'\\'</span>) \        <span class="cm"># escape character</span>
+    .<span class="fn">option</span>(<span class="st">'multiLine'</span>, <span class="kw">True</span>) \    <span class="cm"># values spanning multiple lines</span>
+    .<span class="fn">load</span>(<span class="st">'/path/file.csv'</span>)</pre>
+        </div>
+      </div>
+
+      <div class="sub-section">
+        <div class="sub-title">Reading JSON</div>
+        <div class="code-block">
+          <div class="code-label"><span class="tag tag-basic">BASIC</span> JSON read</div>
+<pre><span class="cm"># Single-line JSON (default) — each line is one JSON object</span>
+df_json <span class="op">=</span> spark.read.<span class="fn">format</span>(<span class="st">'json'</span>) \
+    .<span class="fn">option</span>(<span class="st">'inferSchema'</span>, <span class="kw">True</span>) \
+    .<span class="fn">option</span>(<span class="st">'multiLine'</span>, <span class="kw">False</span>) \  <span class="cm"># False = one JSON object per line</span>
+    .<span class="fn">load</span>(<span class="st">'/FileStore/tables/drivers.json'</span>)
+
+<span class="cm"># Multi-line JSON (whole file is one JSON object/array)</span>
+df_json_ml <span class="op">=</span> spark.read.<span class="fn">format</span>(<span class="st">'json'</span>) \
+    .<span class="fn">option</span>(<span class="st">'multiLine'</span>, <span class="kw">True</span>) \
+    .<span class="fn">load</span>(<span class="st">'/FileStore/tables/drivers.json'</span>)</pre>
+        </div>
+      </div>
+
+      <div class="sub-section">
+        <div class="sub-title">Reading Parquet</div>
+        <div class="code-block">
+          <div class="code-label"><span class="tag tag-example">EXAMPLE</span> Parquet (preferred format)</div>
+<pre><span class="cm"># Parquet preserves schema — no need for inferSchema</span>
+df_parquet <span class="op">=</span> spark.read.<span class="fn">format</span>(<span class="st">'parquet'</span>) \
+    .<span class="fn">load</span>(<span class="st">'/FileStore/tables/data.parquet'</span>)
+
+<span class="cm"># Or using shorthand</span>
+df_parquet <span class="op">=</span> spark.read.<span class="fn">parquet</span>(<span class="st">'/FileStore/tables/data.parquet'</span>)</pre>
+        </div>
+      </div>
+
+      <div class="sub-section">
+        <div class="sub-title">dbutils — File System Utils</div>
+        <div class="code-block">
+          <div class="code-label"><span class="tag tag-basic">UTILITY</span> Explore file system</div>
+<pre><span class="cm"># List files in a directory</span>
+<span class="fn">dbutils</span>.fs.<span class="fn">ls</span>(<span class="st">'/FileStore/tables/'</span>)
+
+<span class="cm"># Other useful dbutils commands</span>
+<span class="fn">dbutils</span>.fs.<span class="fn">mkdirs</span>(<span class="st">'/FileStore/tables/new_folder'</span>)   <span class="cm"># create dir</span>
+<span class="fn">dbutils</span>.fs.<span class="fn">cp</span>(<span class="st">'/source/file'</span>, <span class="st">'/dest/file'</span>)         <span class="cm"># copy file</span>
+<span class="fn">dbutils</span>.fs.<span class="fn">rm</span>(<span class="st">'/FileStore/tables/old.csv'</span>, <span class="kw">True</span>)    <span class="cm"># delete file</span>
+<span class="fn">dbutils</span>.fs.<span class="fn">head</span>(<span class="st">'/FileStore/tables/file.csv'</span>)        <span class="cm"># preview file</span></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ SCHEMA -->
+    <div id="topic-schema" class="topic">
+      <div class="section-header">
+        <div class="section-icon">🗂️</div>
+        <div>
+          <div class="section-title">Schema Definition</div>
+          <div class="section-desc">Three ways to enforce schema: infer, DDL string, and StructType</div>
+        </div>
+      </div>
+
+      <div class="explain-box">
+        <div class="explain-title">📖 Why define schema manually?</div>
+        <ul>
+          <li>Avoids extra scan of data (faster for large files)</li>
+          <li>Prevents wrong type inference (e.g., ID "001" becoming int 1)</li>
+          <li>Makes your code self-documenting</li>
+        </ul>
+      </div>
+
+      <div class="sub-section">
+        <div class="sub-title">printSchema()</div>
+        <div class="code-block">
+          <div class="code-label"><span class="tag tag-basic">BASIC</span> View current schema</div>
+<pre>df.<span class="fn">printSchema</span>()
+<span class="cm"># Output:
+# root
+#  |-- Item_Identifier: string (nullable = true)
+#  |-- Item_Weight: string (nullable = true)
+#  |-- Item_MRP: double (nullable = true)
+#  ...
+
+# Also useful:
+<span class="fn">print</span>(df.dtypes)    <span class="cm"># list of (colName, type) tuples</span>
+<span class="fn">print</span>(df.columns)   <span class="cm"># list of column names only</span></span></pre>
+        </div>
+      </div>
+
+      <div class="sub-section">
+        <div class="sub-title">DDL Schema (String Format)</div>
+        <div class="code-block">
+          <div class="code-label"><span class="tag tag-basic">DDL</span> Define schema as SQL-like string</div>
+<pre>my_ddl_schema <span class="op">=</span> <span class="st">'''
+    Item_Identifier STRING,
+    Item_Weight DOUBLE,
+    Item_Fat_Content STRING,
+    Item_Visibility DOUBLE,
+    Item_Type STRING,
+    Item_MRP DOUBLE,
+    Outlet_Identifier STRING,
+    Outlet_Establishment_Year INT,
+    Outlet_Size STRING,
+    Outlet_Location_Type STRING,
+    Outlet_Type STRING,
+    Item_Outlet_Sales DOUBLE
+'''</span>
+
+df <span class="op">=</span> spark.read.<span class="fn">format</span>(<span class="st">'csv'</span>) \
+    .<span class="fn">schema</span>(my_ddl_schema) \
+    .<span class="fn">option</span>(<span class="st">'header'</span>, <span class="kw">True</span>) \
+    .<span class="fn">load</span>(<span class="st">'/FileStore/tables/BigMart_Sales.csv'</span>)</pre>
+        </div>
+      </div>
+
+      <div class="sub-section">
+        <div class="sub-title">StructType Schema (Programmatic)</div>
+        <div class="code-block">
+          <div class="code-label"><span class="tag tag-advanced">STRUCTURED</span> Full StructType definition</div>
+<pre><span class="kw">from</span> pyspark.sql.types <span class="kw">import</span> <span class="op">*</span>
+<span class="kw">from</span> pyspark.sql.functions <span class="kw">import</span> <span class="op">*</span>
+
+<span class="cm"># StructField(name, dataType, nullable)</span>
+my_struct_schema <span class="op">=</span> <span class="fn">StructType</span>([
+    <span class="fn">StructField</span>(<span class="st">'Item_Identifier'</span>,          <span class="fn">StringType</span>(),  <span class="kw">True</span>),
+    <span class="fn">StructField</span>(<span class="st">'Item_Weight'</span>,               <span class="fn">DoubleType</span>(),  <span class="kw">True</span>),
+    <span class="fn">StructField</span>(<span class="st">'Item_Fat_Content'</span>,          <span class="fn">StringType</span>(),  <span class="kw">True</span>),
+    <span class="fn">StructField</span>(<span class="st">'Item_Visibility'</span>,           <span class="fn">DoubleType</span>(),  <span class="kw">True</span>),
+    <span class="fn">StructField</span>(<span class="st">'Item_Type'</span>,                <span class="fn">StringType</span>(),  <span class="kw">True</span>),
+    <span class="fn">StructField</span>(<span class="st">'Item_MRP'</span>,                 <span class="fn">DoubleType</span>(),  <span class="kw">True</span>),
+    <span class="fn">StructField</span>(<span class="st">'Outlet_Identifier'</span>,        <span class="fn">StringType</span>(),  <span class="kw">True</span>),
+    <span class="fn">StructField</span>(<span class="st">'Outlet_Establishment_Year'</span>, <span class="fn">IntegerType</span>(), <span class="kw">True</span>),
+    <span class="fn">StructField</span>(<span class="st">'Outlet_Size'</span>,              <span class="fn">StringType</span>(),  <span class="kw">True</span>),
+    <span class="fn">StructField</span>(<span class="st">'Outlet_Location_Type'</span>,     <span class="fn">StringType</span>(),  <span class="kw">True</span>),
+    <span class="fn">StructField</span>(<span class="st">'Outlet_Type'</span>,              <span class="fn">StringType</span>(),  <span class="kw">True</span>),
+    <span class="fn">StructField</span>(<span class="st">'Item_Outlet_Sales'</span>,        <span class="fn">DoubleType</span>(),  <span class="kw">True</span>),
+])
+
+df <span class="op">=</span> spark.read.<span class="fn">format</span>(<span class="st">'csv'</span>) \
+    .<span class="fn">schema</span>(my_struct_schema) \
+    .<span class="fn">option</span>(<span class="st">'header'</span>, <span class="kw">True</span>) \
+    .<span class="fn">load</span>(<span class="st">'/FileStore/tables/BigMart_Sales.csv'</span>)</pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-label"><span class="tag tag-example">EXAMPLE</span> Nested / Array schema</div>
+<pre><span class="cm"># Schema with nested struct and array</span>
+nested_schema <span class="op">=</span> <span class="fn">StructType</span>([
+    <span class="fn">StructField</span>(<span class="st">'name'</span>, <span class="fn">StringType</span>(), <span class="kw">True</span>),
+    <span class="fn">StructField</span>(<span class="st">'address'</span>, <span class="fn">StructType</span>([
+        <span class="fn">StructField</span>(<span class="st">'city'</span>,  <span class="fn">StringType</span>(), <span class="kw">True</span>),
+        <span class="fn">StructField</span>(<span class="st">'pin'</span>,   <span class="fn">StringType</span>(), <span class="kw">True</span>),
+    ]), <span class="kw">True</span>),
+    <span class="fn">StructField</span>(<span class="st">'scores'</span>, <span class="fn">ArrayType</span>(<span class="fn">IntegerType</span>()), <span class="kw">True</span>),
+])</pre>
+        </div>
+
+        <div class="compare-table" style="margin-top:16px">
+          <table class="compare-table">
+            <tr><th>Data Type</th><th>PySpark Class</th><th>Example Values</th></tr>
+            <tr><td>String</td><td>StringType()</td><td>"hello", "abc"</td></tr>
+            <tr><td>Integer</td><td>IntegerType()</td><td>1, 100, -5</td></tr>
+            <tr><td>Long</td><td>LongType()</td><td>1234567890123</td></tr>
+            <tr><td>Double</td><td>DoubleType()</td><td>3.14, 99.99</td></tr>
+            <tr><td>Float</td><td>FloatType()</td><td>3.14f</td></tr>
+            <tr><td>Boolean</td><td>BooleanType()</td><td>True, False</td></tr>
+            <tr><td>Date</td><td>DateType()</td><td>2024-01-15</td></tr>
+            <tr><td>Timestamp</td><td>TimestampType()</td><td>2024-01-15 10:30:00</td></tr>
+            <tr><td>Array</td><td>ArrayType(elementType)</td><td>[1,2,3]</td></tr>
+            <tr><td>Map</td><td>MapType(keyType, valType)</td><td>{"a":1, "b":2}</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ SELECT -->
+    <div id="topic-select" class="topic">
+      <div class="section-header">
+        <div class="section-icon">🔍</div>
+        <div>
+          <div class="section-title">Select & Alias</div>
+          <div class="section-desc">Choosing and renaming columns in output</div>
+        </div>
+      </div>
+
+      <div class="sub-section">
+        <div class="sub-title">select()</div>
+        <div class="code-block">
+          <div class="code-label"><span class="tag tag-basic">BASIC</span> Select specific columns</div>
+<pre><span class="cm"># Using col() — most flexible, supports expressions</span>
+df.<span class="fn">select</span>(<span class="fn">col</span>(<span class="st">'Item_Identifier'</span>), <span class="fn">col</span>(<span class="st">'Item_Weight'</span>), <span class="fn">col</span>(<span class="st">'Item_Fat_Content'</span>)).<span class="fn">display</span>()
+
+<span class="cm"># Using string names (simpler, but less flexible)</span>
+df.<span class="fn">select</span>(<span class="st">'Item_Identifier'</span>, <span class="st">'Item_Weight'</span>).<span class="fn">display</span>()
+
+<span class="cm"># Select all columns</span>
+df.<span class="fn">select</span>(<span class="st">'*'</span>).<span class="fn">display</span>()
+
+<span class="cm"># Select with expression</span>
+df.<span class="fn">select</span>(<span class="fn">col</span>(<span class="st">'Item_MRP'</span>) <span class="op">*</span> <span class="nm">2</span>).<span class="fn">display</span>()
+
+<span class="cm"># Exclude columns using drop instead of select</span>
+df.<span class="fn">drop</span>(<span class="st">'Item_Visibility'</span>, <span class="st">'flag'</span>).<span class="fn">display</span>()</pre>
+        </div>
+      </div>
+
+      <div class="sub-section">
+        <div class="sub-title">alias()</div>
+        <div class="code-block">
+          <div class="code-label"><span class="tag tag-basic">BASIC</span> Rename a column in output</div>
+<pre><span class="cm"># Rename using alias — only affects the output, not df itself</span>
+df.<span class="fn">select</span>(<span class="fn">col</span>(<span class="st">'Item_Identifier'</span>).<span class="fn">alias</span>(<span class="st">'Item_ID'</span>)).<span class="fn">display</span>()
+
+<span class="cm"># Multiple aliases in one select</span>
+df.<span class="fn">select</span>(
+    <span class="fn">col</span>(<span class="st">'Item_Identifier'</span>).<span class="fn">alias</span>(<span class="st">'ID'</span>),
+    <span class="fn">col</span>(<span class="st">'Item_Weight'</span>).<span class="fn">alias</span>(<span class="st">'Weight'</span>),
+    (<span class="fn">col</span>(<span class="st">'Item_MRP'</span>) <span class="op">*</span> <span class="fn">col</span>(<span class="st">'Item_Visibility'</span>)).<span class="fn">alias</span>(<span class="st">'MRP_x_Visibility'</span>)
+).<span class="fn">display</span>()</pre>
+        </div>
+        <div class="warn-box"><div class="warn-icon">⚠️</div><p><strong>alias vs withColumnRenamed:</strong> <code>alias()</code> works inside <code>select()</code> only. <code>withColumnRenamed()</code> renames a column in the whole DataFrame. Use <code>alias()</code> for computed columns in select.</p></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ FILTER -->
+    <div id="topic-filter" class="topic">
+      <div class="section-header">
+        <div class="section-icon">🔎</div>
+        <div>
+          <div class="section-title">Filter / Where</div>
+          <div class="section-desc">Filtering rows based on conditions — filter() and where() are identical</div>
+        </div>
+      </div>
+
+      <div class="explain-box">
+        <div class="explain-title">📖 filter() vs where()</div>
+        <p><code>filter()</code> and <code>where()</code> are exactly the same function. Both accept column expressions or SQL strings. Use whichever feels more readable.</p>
+      </div>
+
+      <div class="sub-section">
+        <div class="sub-title">Basic Conditions</div>
+        <div class="scenario">Scenario 1 – Single condition</div>
+        <div class="code-block"><pre><span class="cm"># Filter rows where Item_Fat_Content is 'Regular'</span>
+df.<span class="fn">filter</span>(<span class="fn">col</span>(<span class="st">'Item_Fat_Content'</span>) <span class="op">==</span> <span class="st">'Regular'</span>).<span class="fn">display</span>()
+
+<span class="cm"># Equivalent using where()</span>
+df.<span class="fn">where</span>(<span class="fn">col</span>(<span class="st">'Item_Fat_Content'</span>) <span class="op">==</span> <span class="st">'Regular'</span>).<span class="fn">display</span>()
+
+<span class="cm"># Using SQL string syntax</span>
+df.<span class="fn">filter</span>(<span class="st">"Item_Fat_Content = 'Regular'"</span>).<span class="fn">display</span>()</pre></div>
+
+        <div class="scenario">Scenario 2 – Multiple conditions (AND / OR)</div>
+        <div class="code-block"><pre><span class="cm"># AND condition — use & with parentheses!</span>
+df.<span class="fn">filter</span>(
+    (<span class="fn">col</span>(<span class="st">'Item_Type'</span>) <span class="op">==</span> <span class="st">'Soft Drinks'</span>) <span class="op">&amp;</span> (<span class="fn">col</span>(<span class="st">'Item_Weight'</span>) <span class="op">&lt;</span> <span class="nm">10</span>)
+).<span class="fn">display</span>()
+
+<span class="cm"># OR condition — use |</span>
+df.<span class="fn">filter</span>(
+    (<span class="fn">col</span>(<span class="st">'Item_Fat_Content'</span>) <span class="op">==</span> <span class="st">'Regular'</span>) <span class="op">|</span> (<span class="fn">col</span>(<span class="st">'Item_MRP'</span>) <span class="op">&gt;</span> <span class="nm">200</span>)
+).<span class="fn">display</span>()
+
+<span class="cm"># NOT condition — use ~</span>
+df.<span class="fn">filter</span>(<span class="op">~</span>(<span class="fn">col</span>(<span class="st">'Item_Fat_Content'</span>) <span class="op">==</span> <span class="st">'Regular'</span>)).<span class="fn">display</span>()</pre></div>
+
+        <div class="scenario">Scenario 3 – isin(), isNull(), isNotNull()</div>
+        <div class="code-block"><pre><span class="cm"># isin — match any value in a list</span>
+df.<span class="fn">filter</span>(
+    <span class="fn">col</span>(<span class="st">'Outlet_Size'</span>).<span class="fn">isNull</span>() <span class="op">&amp;</span> <span class="fn">col</span>(<span class="st">'Outlet_Location_Type'</span>).<span class="fn">isin</span>(<span class="st">'Tier 1'</span>, <span class="st">'Tier 2'</span>)
+).<span class="fn">display</span>()
+
+<span class="cm"># isNotNull — exclude nulls</span>
+df.<span class="fn">filter</span>(<span class="fn">col</span>(<span class="st">'Outlet_Size'</span>).<span class="fn">isNotNull</span>()).<span class="fn">display</span>()
+
+<span class="cm"># between — range filter</span>
+df.<span class="fn">filter</span>(<span class="fn">col</span>(<span class="st">'Item_MRP'</span>).<span class="fn">between</span>(<span class="nm">50</span>, <span class="nm">150</span>)).<span class="fn">display</span>()
+
+<span class="cm"># like / rlike — pattern matching</span>
+df.<span class="fn">filter</span>(<span class="fn">col</span>(<span class="st">'Item_Identifier'</span>).<span class="fn">like</span>(<span class="st">'FD%'</span>)).<span class="fn">display</span>()   <span class="cm"># starts with FD</span>
+df.<span class="fn">filter</span>(<span class="fn">col</span>(<span class="st">'Item_Type'</span>).<span class="fn">rlike</span>(<span class="st">'^(Meat|Seafood)$'</span>)).<span class="fn">display</span>()  <span class="cm"># regex</span></pre></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ WITHCOLUMN -->
+    <div id="topic-withcol" class="topic">
+      <div class="section-header">
+        <div class="section-icon">➕</div>
+        <div>
+          <div class="section-title">withColumn</div>
+          <div class="section-desc">Add or modify columns in a DataFrame</div>
+        </div>
+      </div>
+
+      <div class="explain-box">
+        <div class="explain-title">📖 withColumn(colName, expression)</div>
+        <p>If <code>colName</code> doesn't exist, it's <strong>added</strong>. If it already exists, it's <strong>replaced</strong>. Always returns a new DataFrame — Spark DataFrames are immutable.</p>
+      </div>
+
+      <div class="sub-section">
+        <div class="code-block">
+          <div class="code-label"><span class="tag tag-basic">BASIC</span> Add a constant column (lit)</div>
+<pre><span class="cm"># lit() wraps a literal value as a column expression</span>
+df <span class="op">=</span> df.<span class="fn">withColumn</span>(<span class="st">'flag'</span>, <span class="fn">lit</span>(<span class="st">"new"</span>))
+df.<span class="fn">display</span>()</pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-label"><span class="tag tag-example">EXAMPLE</span> Arithmetic column</div>
+<pre><span class="cm"># Multiply two columns</span>
+df.<span class="fn">withColumn</span>(<span class="st">'multiply'</span>, <span class="fn">col</span>(<span class="st">'Item_Weight'</span>) <span class="op">*</span> <span class="fn">col</span>(<span class="st">'Item_MRP'</span>)).<span class="fn">display</span>()
+
+<span class="cm"># Rounded result</span>
+df.<span class="fn">withColumn</span>(<span class="st">'MRP_rounded'</span>, <span class="fn">round</span>(<span class="fn">col</span>(<span class="st">'Item_MRP'</span>), <span class="nm">2</span>)).<span class="fn">display</span>()
+
+<span class="cm"># Conditional value using lit</span>
+df.<span class="fn">withColumn</span>(<span class="st">'is_expensive'</span>, <span class="fn">col</span>(<span class="st">'Item_MRP'</span>) <span class="op">&gt;</span> <span class="nm">150</span>).<span class="fn">display</span>()</pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-label"><span class="tag tag-example">EXAMPLE</span> regexp_replace — string substitution</div>
+<pre><span class="cm"># Replace "Regular" → "Reg" and "Low Fat" → "LF"</span>
+df <span class="op">=</span> df.<span class="fn">withColumn</span>(<span class="st">'Item_Fat_Content'</span>, <span class="fn">regexp_replace</span>(<span class="fn">col</span>(<span class="st">'Item_Fat_Content'</span>), <span class="st">"Regular"</span>, <span class="st">"Reg"</span>)) \
+       .<span class="fn">withColumn</span>(<span class="st">'Item_Fat_Content'</span>, <span class="fn">regexp_replace</span>(<span class="fn">col</span>(<span class="st">'Item_Fat_Content'</span>), <span class="st">"Low Fat"</span>, <span class="st">"LF"</span>))
+
+<span class="cm"># Chain multiple withColumns in one statement</span>
+df <span class="op">=</span> df.<span class="fn">withColumn</span>(<span class="st">'col_a'</span>, <span class="fn">lit</span>(<span class="nm">1</span>)) \
+       .<span class="fn">withColumn</span>(<span class="st">'col_b'</span>, <span class="fn">col</span>(<span class="st">'col_a'</span>) <span class="op">+</span> <span class="nm">10</span>)</pre>
+        </div>
+
+        <div class="tip-box"><div class="tip-icon">💡</div><p>Chaining many <code>withColumn()</code> calls creates deeply nested query plans. For 10+ new columns at once, use <code>select()</code> with all expressions instead — it's more efficient.</p></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ RENAME & CAST -->
+    <div id="topic-rename" class="topic">
+      <div class="section-header">
+        <div class="section-icon">✏️</div>
+        <div>
+          <div class="section-title">Rename & Type Casting</div>
+          <div class="section-desc">Renaming columns and changing data types</div>
+        </div>
+      </div>
+
+      <div class="sub-section">
+        <div class="sub-title">withColumnRenamed()</div>
+        <div class="code-block">
+          <div class="code-label"><span class="tag tag-basic">BASIC</span> Rename a single column</div>
+<pre><span class="cm"># Rename Item_Weight → Item_Wt</span>
+df.<span class="fn">withColumnRenamed</span>(<span class="st">'Item_Weight'</span>, <span class="st">'Item_Wt'</span>).<span class="fn">display</span>()
+
+<span class="cm"># Chain to rename multiple columns</span>
+df.<span class="fn">withColumnRenamed</span>(<span class="st">'Item_Weight'</span>, <span class="st">'Weight'</span>) \
+  .<span class="fn">withColumnRenamed</span>(<span class="st">'Item_MRP'</span>, <span class="st">'Price'</span>).<span class="fn">display</span>()
+
+<span class="cm"># Rename all columns using a mapping dict (more scalable)</span>
+rename_map <span class="op">=</span> {<span class="st">'Item_Weight'</span>: <span class="st">'Weight'</span>, <span class="st">'Item_MRP'</span>: <span class="st">'Price'</span>}
+<span class="kw">for</span> old, new <span class="kw">in</span> rename_map.<span class="fn">items</span>():
+    df <span class="op">=</span> df.<span class="fn">withColumnRenamed</span>(old, new)</pre>
+        </div>
+      </div>
+
+      <div class="sub-section">
+        <div class="sub-title">Type Casting with cast()</div>
+        <div class="code-block">
+          <div class="code-label"><span class="tag tag-basic">BASIC</span> Cast column to different type</div>
+<pre><span class="cm"># Cast Item_Weight from String to Double</span>
+df <span class="op">=</span> df.<span class="fn">withColumn</span>(<span class="st">'Item_Weight'</span>, <span class="fn">col</span>(<span class="st">'Item_Weight'</span>).<span class="fn">cast</span>(<span class="fn">DoubleType</span>()))
+
+<span class="cm"># Or using string shorthand</span>
+df <span class="op">=</span> df.<span class="fn">withColumn</span>(<span class="st">'Item_Weight'</span>, <span class="fn">col</span>(<span class="st">'Item_Weight'</span>).<span class="fn">cast</span>(<span class="st">'double'</span>))
+
+<span class="cm"># Multiple casts at once using select</span>
+df <span class="op">=</span> df.<span class="fn">select</span>(
+    <span class="fn">col</span>(<span class="st">'Item_Identifier'</span>),
+    <span class="fn">col</span>(<span class="st">'Item_Weight'</span>).<span class="fn">cast</span>(<span class="fn">DoubleType</span>()),
+    <span class="fn">col</span>(<span class="st">'Outlet_Establishment_Year'</span>).<span class="fn">cast</span>(<span class="fn">IntegerType</span>()),
+    <span class="fn">col</span>(<span class="st">'Item_MRP'</span>).<span class="fn">cast</span>(<span class="fn">DoubleType</span>())
+)
+
+df.<span class="fn">printSchema</span>()</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ SORT LIMIT -->
+    <div id="topic-sort" class="topic">
+      <div class="section-header">
+        <div class="section-icon">↕️</div>
+        <div>
+          <div class="section-title">Sort & Limit</div>
+          <div class="section-desc">Ordering rows — sort() and orderBy() are the same</div>
+        </div>
+      </div>
+
+      <div class="sub-section">
+        <div class="code-block">
+          <div class="code-label"><span class="tag tag-basic">BASIC</span> Sort scenarios</div>
+<pre><span class="cm"># Descending — highest weight first</span>
+df.<span class="fn">sort</span>(<span class="fn">col</span>(<span class="st">'Item_Weight'</span>).<span class="fn">desc</span>()).<span class="fn">display</span>()
+
+<span class="cm"># Ascending — default</span>
+df.<span class="fn">sort</span>(<span class="fn">col</span>(<span class="st">'Item_Visibility'</span>).<span class="fn">asc</span>()).<span class="fn">display</span>()
+
+<span class="cm"># Multi-column sort — both descending</span>
+df.<span class="fn">sort</span>([<span class="st">'Item_Weight'</span>, <span class="st">'Item_Visibility'</span>], ascending<span class="op">=</span>[<span class="nm">0</span>, <span class="nm">0</span>]).<span class="fn">display</span>()
+
+<span class="cm"># Multi-column — Weight DESC, Visibility ASC</span>
+df.<span class="fn">sort</span>([<span class="st">'Item_Weight'</span>, <span class="st">'Item_Visibility'</span>], ascending<span class="op">=</span>[<span class="nm">0</span>, <span class="nm">1</span>]).<span class="fn">display</span>()
+
+<span class="cm"># Using orderBy (identical to sort)</span>
+df.<span class="fn">orderBy</span>(<span class="fn">col</span>(<span class="st">'Item_MRP'</span>).<span class="fn">desc</span>()).<span class="fn">display</span>()
+
+<span class="cm"># Nulls last or first</span>
+df.<span class="fn">sort</span>(<span class="fn">col</span>(<span class="st">'Outlet_Size'</span>).<span class="fn">asc_nulls_last</span>()).<span class="fn">display</span>()</pre>
+        </div>
+      </div>
+
+      <div class="sub-section">
+        <div class="sub-title">limit()</div>
+        <div class="code-block"><pre><span class="cm"># Get first N rows — useful for sampling / debugging</span>
+df.<span class="fn">limit</span>(<span class="nm">10</span>).<span class="fn">display</span>()
+
+<span class="cm"># Get top 5 most expensive items</span>
+df.<span class="fn">sort</span>(<span class="fn">col</span>(<span class="st">'Item_MRP'</span>).<span class="fn">desc</span>()).<span class="fn">limit</span>(<span class="nm">5</span>).<span class="fn">display</span>()
+
+<span class="cm"># head() and first() — return Python list/Row objects (not DataFrame)</span>
+top_rows <span class="op">=</span> df.<span class="fn">head</span>(<span class="nm">5</span>)      <span class="cm"># list of Row objects</span>
+first_row <span class="op">=</span> df.<span class="fn">first</span>()     <span class="cm"># single Row object</span></pre></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ DROP DEDUP -->
+    <div id="topic-drop" class="topic">
+      <div class="section-header">
+        <div class="section-icon">🗑️</div>
+        <div>
+          <div class="section-title">Drop & Deduplication</div>
+          <div class="section-desc">Removing columns and duplicate rows</div>
+        </div>
+      </div>
+
+      <div class="sub-section">
+        <div class="sub-title">drop() — Remove columns</div>
+        <div class="code-block"><pre><span class="cm"># Drop a single column</span>
+df.<span class="fn">drop</span>(<span class="st">'Item_Visibility'</span>).<span class="fn">display</span>()
+
+<span class="cm"># Drop multiple columns</span>
+df.<span class="fn">drop</span>(<span class="st">'Item_Visibility'</span>, <span class="st">'Item_Type'</span>).<span class="fn">display</span>()
+
+<span class="cm"># Drop using a list</span>
+cols_to_drop <span class="op">=</span> [<span class="st">'Item_Visibility'</span>, <span class="st">'flag'</span>, <span class="st">'datediff'</span>]
+df.<span class="fn">drop</span>(<span class="op">*</span>cols_to_drop).<span class="fn">display</span>()</pre></div>
+      </div>
+
+      <div class="sub-section">
+        <div class="sub-title">Deduplication</div>
+        <div class="code-block"><pre><span class="cm"># Remove fully duplicate rows</span>
+df.<span class="fn">dropDuplicates</span>().<span class="fn">display</span>()
+df.<span class="fn">distinct</span>().<span class="fn">display</span>()         <span class="cm"># same as dropDuplicates()</span>
+
+<span class="cm"># Deduplicate based on specific columns</span>
+df.<span class="fn">drop_duplicates</span>(subset<span class="op">=</span>[<span class="st">'Item_Type'</span>]).<span class="fn">display</span>()
+df.<span class="fn">dropDuplicates</span>([<span class="st">'Item_Type'</span>, <span class="st">'Outlet_Identifier'</span>]).<span class="fn">display</span>()
+
+<span class="cm"># Count duplicates</span>
+total <span class="op">=</span> df.<span class="fn">count</span>()
+unique <span class="op">=</span> df.<span class="fn">distinct</span>().<span class="fn">count</span>()
+<span class="fn">print</span>(<span class="st">f"Duplicates: {total - unique}"</span>)</pre></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ UNION -->
+    <div id="topic-union" class="topic">
+      <div class="section-header">
+        <div class="section-icon">🔗</div>
+        <div>
+          <div class="section-title">Union</div>
+          <div class="section-desc">Stacking DataFrames vertically</div>
+        </div>
+      </div>
+
+      <div class="explain-box">
+        <div class="explain-title">📖 union() vs unionByName()</div>
+        <ul>
+          <li><strong>union()</strong> — matches by <em>position</em>. Column names don't matter, only order.</li>
+          <li><strong>unionByName()</strong> — matches by <em>column name</em>. Column order doesn't matter.</li>
+        </ul>
+      </div>
+
+      <div class="code-block"><pre><span class="cm"># Setup DataFrames</span>
+data1 <span class="op">=</span> [(<span class="st">'1'</span>, <span class="st">'kad'</span>), (<span class="st">'2'</span>, <span class="st">'sid'</span>)]
+df1 <span class="op">=</span> spark.<span class="fn">createDataFrame</span>(data1, <span class="st">'id STRING, name STRING'</span>)
+
+data2 <span class="op">=</span> [(<span class="st">'3'</span>, <span class="st">'rahul'</span>), (<span class="st">'4'</span>, <span class="st">'jas'</span>)]
+df2 <span class="op">=</span> spark.<span class="fn">createDataFrame</span>(data2, <span class="st">'id STRING, name STRING'</span>)
+
+<span class="cm"># union — by position (column order matters)</span>
+df1.<span class="fn">union</span>(df2).<span class="fn">display</span>()
+
+<span class="cm"># If schemas are in different column order, union gives WRONG result</span>
+df1_swapped <span class="op">=</span> spark.<span class="fn">createDataFrame</span>([(<span class="st">'kad'</span>, <span class="st">'1'</span>)], <span class="st">'name STRING, id STRING'</span>)
+df1_swapped.<span class="fn">union</span>(df2).<span class="fn">display</span>()    <span class="cm"># ❌ Wrong! "kad" goes into id column</span>
+df1_swapped.<span class="fn">unionByName</span>(df2).<span class="fn">display</span>()  <span class="cm"># ✅ Correct! Matches by name</span>
+
+<span class="cm"># unionByName with allowMissingColumns (PySpark 3.1+)</span>
+<span class="cm"># Fills missing columns with null</span>
+df1.<span class="fn">unionByName</span>(df2, allowMissingColumns<span class="op">=</span><span class="kw">True</span>).<span class="fn">display</span>()</pre></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ STRING -->
+    <div id="topic-string" class="topic">
+      <div class="section-header">
+        <div class="section-icon">🔡</div>
+        <div>
+          <div class="section-title">String Functions</div>
+          <div class="section-desc">Complete string manipulation reference</div>
+        </div>
+      </div>
+
+      <div class="code-block"><pre><span class="kw">from</span> pyspark.sql.functions <span class="kw">import</span> (
+    upper, lower, initcap, length, trim, ltrim, rtrim,
+    lpad, rpad, concat, concat_ws, substring, instr,
+    regexp_replace, regexp_extract, translate,
+    split, reverse, repeat
+)
+
+<span class="cm"># Case functions</span>
+df.<span class="fn">select</span>(<span class="fn">upper</span>(<span class="st">'Item_Type'</span>).<span class="fn">alias</span>(<span class="st">'upper'</span>)).<span class="fn">display</span>()
+df.<span class="fn">select</span>(<span class="fn">lower</span>(<span class="st">'Item_Type'</span>).<span class="fn">alias</span>(<span class="st">'lower'</span>)).<span class="fn">display</span>()
+df.<span class="fn">select</span>(<span class="fn">initcap</span>(<span class="st">'Item_Type'</span>).<span class="fn">alias</span>(<span class="st">'title_case'</span>)).<span class="fn">display</span>()
+
+<span class="cm"># Trim whitespace</span>
+df.<span class="fn">withColumn</span>(<span class="st">'clean'</span>, <span class="fn">trim</span>(<span class="fn">col</span>(<span class="st">'Item_Type'</span>))).<span class="fn">display</span>()
+df.<span class="fn">withColumn</span>(<span class="st">'ltrimmed'</span>, <span class="fn">ltrim</span>(<span class="fn">col</span>(<span class="st">'Item_Type'</span>)))
+df.<span class="fn">withColumn</span>(<span class="st">'rtrimmed'</span>, <span class="fn">rtrim</span>(<span class="fn">col</span>(<span class="st">'Item_Type'</span>)))
+
+<span class="cm"># Length</span>
+df.<span class="fn">withColumn</span>(<span class="st">'len'</span>, <span class="fn">length</span>(<span class="fn">col</span>(<span class="st">'Item_Identifier'</span>))).<span class="fn">display</span>()
+
+<span class="cm"># Substring — substring(col, start, length)  [1-indexed]</span>
+df.<span class="fn">withColumn</span>(<span class="st">'prefix'</span>, <span class="fn">substring</span>(<span class="st">'Item_Identifier'</span>, <span class="nm">1</span>, <span class="nm">2</span>)).<span class="fn">display</span>()
+
+<span class="cm"># Concatenation</span>
+df.<span class="fn">withColumn</span>(<span class="st">'full_id'</span>, <span class="fn">concat</span>(<span class="fn">col</span>(<span class="st">'Item_Identifier'</span>), <span class="fn">lit</span>(<span class="st">'-'</span>), <span class="fn">col</span>(<span class="st">'Outlet_Identifier'</span>))).<span class="fn">display</span>()
+df.<span class="fn">withColumn</span>(<span class="st">'full_id'</span>, <span class="fn">concat_ws</span>(<span class="st">'-'</span>, <span class="st">'Item_Identifier'</span>, <span class="st">'Outlet_Identifier'</span>)).<span class="fn">display</span>()
+
+<span class="cm"># Padding</span>
+df.<span class="fn">withColumn</span>(<span class="st">'padded'</span>, <span class="fn">lpad</span>(<span class="fn">col</span>(<span class="st">'Item_Identifier'</span>), <span class="nm">10</span>, <span class="st">'0'</span>)).<span class="fn">display</span>()
+
+<span class="cm"># Regex extract — capture groups</span>
+df.<span class="fn">withColumn</span>(<span class="st">'item_prefix'</span>, <span class="fn">regexp_extract</span>(<span class="fn">col</span>(<span class="st">'Item_Identifier'</span>), <span class="st">'^([A-Z]+)'</span>, <span class="nm">1</span>)).<span class="fn">display</span>()
+
+<span class="cm"># instr — find position of substring (0 if not found)</span>
+df.<span class="fn">withColumn</span>(<span class="st">'has_type'</span>, <span class="fn">instr</span>(<span class="fn">col</span>(<span class="st">'Item_Type'</span>), <span class="st">'Drink'</span>) <span class="op">&gt;</span> <span class="nm">0</span>).<span class="fn">display</span>()</pre></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ DATE -->
+    <div id="topic-date" class="topic">
+      <div class="section-header">
+        <div class="section-icon">📅</div>
+        <div>
+          <div class="section-title">Date & Timestamp Functions</div>
+          <div class="section-desc">Working with dates and times in PySpark</div>
+        </div>
+      </div>
+
+      <div class="code-block"><pre><span class="kw">from</span> pyspark.sql.functions <span class="kw">import</span> (
+    current_date, current_timestamp, date_add, date_sub,
+    datediff, months_between, add_months, date_format,
+    to_date, to_timestamp, year, month, dayofmonth,
+    dayofweek, hour, minute, second, unix_timestamp,
+    from_unixtime, trunc, date_trunc
+)
+
+<span class="cm"># Current date and timestamp</span>
+df <span class="op">=</span> df.<span class="fn">withColumn</span>(<span class="st">'curr_date'</span>, <span class="fn">current_date</span>())
+df <span class="op">=</span> df.<span class="fn">withColumn</span>(<span class="st">'curr_ts'</span>, <span class="fn">current_timestamp</span>())
+
+<span class="cm"># Date arithmetic</span>
+df <span class="op">=</span> df.<span class="fn">withColumn</span>(<span class="st">'week_after'</span>,  <span class="fn">date_add</span>(<span class="st">'curr_date'</span>, <span class="nm">7</span>))
+df <span class="op">=</span> df.<span class="fn">withColumn</span>(<span class="st">'week_before'</span>, <span class="fn">date_sub</span>(<span class="st">'curr_date'</span>, <span class="nm">7</span>))
+df <span class="op">=</span> df.<span class="fn">withColumn</span>(<span class="st">'week_before'</span>, <span class="fn">date_add</span>(<span class="st">'curr_date'</span>, <span class="op">-</span><span class="nm">7</span>))  <span class="cm"># same result</span>
+
+<span class="cm"># Difference in days / months</span>
+df <span class="op">=</span> df.<span class="fn">withColumn</span>(<span class="st">'datediff'</span>,     <span class="fn">datediff</span>(<span class="st">'week_after'</span>, <span class="st">'curr_date'</span>))
+df <span class="op">=</span> df.<span class="fn">withColumn</span>(<span class="st">'month_diff'</span>,   <span class="fn">months_between</span>(<span class="st">'week_after'</span>, <span class="st">'curr_date'</span>))
+df <span class="op">=</span> df.<span class="fn">withColumn</span>(<span class="st">'next_month'</span>,   <span class="fn">add_months</span>(<span class="st">'curr_date'</span>, <span class="nm">1</span>))
+
+<span class="cm"># Formatting — format output string</span>
+df <span class="op">=</span> df.<span class="fn">withColumn</span>(<span class="st">'formatted'</span>, <span class="fn">date_format</span>(<span class="st">'week_before'</span>, <span class="st">'dd-MM-yyyy'</span>))
+df <span class="op">=</span> df.<span class="fn">withColumn</span>(<span class="st">'fmt2'</span>,      <span class="fn">date_format</span>(<span class="st">'curr_date'</span>, <span class="st">'yyyy/MM/dd HH:mm'</span>))
+
+<span class="cm"># Parsing strings to date</span>
+df <span class="op">=</span> df.<span class="fn">withColumn</span>(<span class="st">'parsed_date'</span>, <span class="fn">to_date</span>(<span class="fn">col</span>(<span class="st">'date_str'</span>), <span class="st">'dd/MM/yyyy'</span>))
+df <span class="op">=</span> df.<span class="fn">withColumn</span>(<span class="st">'parsed_ts'</span>,   <span class="fn">to_timestamp</span>(<span class="fn">col</span>(<span class="st">'ts_str'</span>), <span class="st">'dd/MM/yyyy HH:mm:ss'</span>))
+
+<span class="cm"># Extract date parts</span>
+df.<span class="fn">withColumn</span>(<span class="st">'yr'</span>,  <span class="fn">year</span>(<span class="st">'curr_date'</span>)) \
+  .<span class="fn">withColumn</span>(<span class="st">'mo'</span>,  <span class="fn">month</span>(<span class="st">'curr_date'</span>)) \
+  .<span class="fn">withColumn</span>(<span class="st">'day'</span>, <span class="fn">dayofmonth</span>(<span class="st">'curr_date'</span>)) \
+  .<span class="fn">withColumn</span>(<span class="st">'dow'</span>, <span class="fn">dayofweek</span>(<span class="st">'curr_date'</span>)).<span class="fn">display</span>()   <span class="cm"># 1=Sunday</span>
+
+<span class="cm"># Truncate to month/year start</span>
+df.<span class="fn">withColumn</span>(<span class="st">'month_start'</span>, <span class="fn">trunc</span>(<span class="st">'curr_date'</span>, <span class="st">'month'</span>)).<span class="fn">display</span>()</pre></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ NULLS -->
+    <div id="topic-nulls" class="topic">
+      <div class="section-header">
+        <div class="section-icon">⬜</div>
+        <div>
+          <div class="section-title">Handling Nulls</div>
+          <div class="section-desc">Dropping, filling, and replacing null values</div>
+        </div>
+      </div>
+
+      <div class="sub-section">
+        <div class="sub-title">Dropping Nulls — dropna()</div>
+        <div class="code-block"><pre><span class="cm"># Drop rows where ALL columns are null</span>
+df.<span class="fn">dropna</span>(<span class="st">'all'</span>).<span class="fn">display</span>()
+
+<span class="cm"># Drop rows where ANY column is null</span>
+df.<span class="fn">dropna</span>(<span class="st">'any'</span>).<span class="fn">display</span>()
+
+<span class="cm"># Drop only where specific column is null</span>
+df.<span class="fn">dropna</span>(subset<span class="op">=</span>[<span class="st">'Outlet_Size'</span>]).<span class="fn">display</span>()
+
+<span class="cm"># Drop if at least N columns are null</span>
+df.<span class="fn">dropna</span>(thresh<span class="op">=</span><span class="nm">3</span>).<span class="fn">display</span>()  <span class="cm"># keep rows with at least 3 non-null values</span></pre></div>
+      </div>
+
+      <div class="sub-section">
+        <div class="sub-title">Filling Nulls — fillna()</div>
+        <div class="code-block"><pre><span class="cm"># Fill ALL string nulls with a value</span>
+df.<span class="fn">fillna</span>(<span class="st">'NotAvailable'</span>).<span class="fn">display</span>()
+
+<span class="cm"># Fill specific column's nulls</span>
+df.<span class="fn">fillna</span>(<span class="st">'NotAvailable'</span>, subset<span class="op">=</span>[<span class="st">'Outlet_Size'</span>]).<span class="fn">display</span>()
+
+<span class="cm"># Fill with a dictionary — different values per column</span>
+df.<span class="fn">fillna</span>({
+    <span class="st">'Outlet_Size'</span>: <span class="st">'Unknown'</span>,
+    <span class="st">'Item_Weight'</span>: <span class="nm">0.0</span>,
+    <span class="st">'Item_Fat_Content'</span>: <span class="st">'LF'</span>
+}).<span class="fn">display</span>()
+
+<span class="cm"># Using na.fill() — same as fillna</span>
+df.na.<span class="fn">fill</span>(<span class="nm">0</span>)    <span class="cm"># fill numeric nulls</span>
+df.na.<span class="fn">drop</span>()    <span class="cm"># same as dropna('any')</span>
+
+<span class="cm"># Using coalesce() to pick first non-null from multiple cols</span>
+<span class="kw">from</span> pyspark.sql.functions <span class="kw">import</span> coalesce
+df.<span class="fn">withColumn</span>(<span class="st">'size_filled'</span>, <span class="fn">coalesce</span>(<span class="fn">col</span>(<span class="st">'Outlet_Size'</span>), <span class="fn">lit</span>(<span class="st">'Small'</span>))).<span class="fn">display</span>()
+
+<span class="cm"># Count nulls per column</span>
+<span class="kw">from</span> pyspark.sql.functions <span class="kw">import</span> isnan, isnull, count
+df.<span class="fn">select</span>([<span class="fn">count</span>(<span class="fn">when</span>(<span class="fn">col</span>(c).<span class="fn">isNull</span>(), c)).<span class="fn">alias</span>(c) <span class="kw">for</span> c <span class="kw">in</span> df.columns]).<span class="fn">display</span>()</pre></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ ARRAY EXPLODE -->
+    <div id="topic-array" class="topic">
+      <div class="section-header">
+        <div class="section-icon">📦</div>
+        <div>
+          <div class="section-title">Arrays, Split & Explode</div>
+          <div class="section-desc">Working with array-type columns</div>
+        </div>
+      </div>
+
+      <div class="code-block"><pre><span class="cm"># Split a string into an array</span>
+df.<span class="fn">withColumn</span>(<span class="st">'Outlet_Type_arr'</span>, <span class="fn">split</span>(<span class="st">'Outlet_Type'</span>, <span class="st">' '</span>)).<span class="fn">display</span>()
+
+<span class="cm"># Access element by index (0-based)</span>
+df.<span class="fn">withColumn</span>(<span class="st">'type_word_1'</span>, <span class="fn">split</span>(<span class="st">'Outlet_Type'</span>, <span class="st">' '</span>)[<span class="nm">0</span>]).<span class="fn">display</span>()
+df.<span class="fn">withColumn</span>(<span class="st">'type_word_2'</span>, <span class="fn">split</span>(<span class="st">'Outlet_Type'</span>, <span class="st">' '</span>)[<span class="nm">1</span>]).<span class="fn">display</span>()
+
+<span class="cm"># Explode — one row per array element</span>
+df_exp <span class="op">=</span> df.<span class="fn">withColumn</span>(<span class="st">'Outlet_Type'</span>, <span class="fn">split</span>(<span class="st">'Outlet_Type'</span>, <span class="st">' '</span>))
+df_exp.<span class="fn">withColumn</span>(<span class="st">'Outlet_Type'</span>, <span class="fn">explode</span>(<span class="st">'Outlet_Type'</span>)).<span class="fn">display</span>()
+
+<span class="cm"># explode_outer — keeps rows with null/empty arrays (explode drops them)</span>
+<span class="kw">from</span> pyspark.sql.functions <span class="kw">import</span> explode_outer
+df_exp.<span class="fn">withColumn</span>(<span class="st">'Outlet_Type'</span>, <span class="fn">explode_outer</span>(<span class="st">'Outlet_Type'</span>)).<span class="fn">display</span>()
+
+<span class="cm"># posexplode — explode with position index</span>
+<span class="kw">from</span> pyspark.sql.functions <span class="kw">import</span> posexplode
+df_exp.<span class="fn">select</span>(<span class="st">'*'</span>, <span class="fn">posexplode</span>(<span class="st">'Outlet_Type'</span>).<span class="fn">alias</span>(<span class="st">'pos'</span>, <span class="st">'value'</span>)).<span class="fn">display</span>()
+
+<span class="cm"># array_contains — check membership</span>
+df_exp.<span class="fn">withColumn</span>(<span class="st">'has_Type1'</span>, <span class="fn">array_contains</span>(<span class="st">'Outlet_Type'</span>, <span class="st">'Type1'</span>)).<span class="fn">display</span>()
+
+<span class="cm"># array_size — length of array</span>
+<span class="kw">from</span> pyspark.sql.functions <span class="kw">import</span> size
+df_exp.<span class="fn">withColumn</span>(<span class="st">'arr_size'</span>, <span class="fn">size</span>(<span class="st">'Outlet_Type'</span>)).<span class="fn">display</span>()
+
+<span class="cm"># flatten — flatten nested arrays</span>
+<span class="kw">from</span> pyspark.sql.functions <span class="kw">import</span> flatten, array
+nested <span class="op">=</span> spark.<span class="fn">createDataFrame</span>(
+    [([<span class="st">'a'</span>, <span class="st">'b'</span>], [<span class="st">'c'</span>])], <span class="st">'arr1 ARRAY&lt;STRING&gt;, arr2 ARRAY&lt;STRING&gt;'</span>
+)
+nested.<span class="fn">withColumn</span>(<span class="st">'combined'</span>, <span class="fn">flatten</span>(<span class="fn">array</span>(<span class="st">'arr1'</span>, <span class="st">'arr2'</span>))).<span class="fn">display</span>()</pre></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ GROUPBY -->
+    <div id="topic-groupby" class="topic">
+      <div class="section-header">
+        <div class="section-icon">📊</div>
+        <div>
+          <div class="section-title">GroupBy & Aggregation</div>
+          <div class="section-desc">Aggregating data — sum, avg, count, min, max and more</div>
+        </div>
+      </div>
+
+      <div class="code-block"><pre><span class="cm"># Single group, single agg</span>
+df.<span class="fn">groupBy</span>(<span class="st">'Item_Type'</span>).<span class="fn">agg</span>(<span class="fn">sum</span>(<span class="st">'Item_MRP'</span>)).<span class="fn">display</span>()
+df.<span class="fn">groupBy</span>(<span class="st">'Item_Type'</span>).<span class="fn">agg</span>(<span class="fn">avg</span>(<span class="st">'Item_MRP'</span>)).<span class="fn">display</span>()
+
+<span class="cm"># Multi-group, multi-agg with aliases</span>
+df.<span class="fn">groupBy</span>(<span class="st">'Item_Type'</span>, <span class="st">'Outlet_Size'</span>).<span class="fn">agg</span>(
+    <span class="fn">sum</span>(<span class="st">'Item_MRP'</span>).<span class="fn">alias</span>(<span class="st">'Total_MRP'</span>),
+    <span class="fn">avg</span>(<span class="st">'Item_MRP'</span>).<span class="fn">alias</span>(<span class="st">'Avg_MRP'</span>),
+    <span class="fn">count</span>(<span class="st">'Item_Identifier'</span>).<span class="fn">alias</span>(<span class="st">'Count'</span>),
+    <span class="fn">min</span>(<span class="st">'Item_MRP'</span>).<span class="fn">alias</span>(<span class="st">'Min_MRP'</span>),
+    <span class="fn">max</span>(<span class="st">'Item_MRP'</span>).<span class="fn">alias</span>(<span class="st">'Max_MRP'</span>)
+).<span class="fn">display</span>()
+
+<span class="cm"># Count distinct</span>
+<span class="kw">from</span> pyspark.sql.functions <span class="kw">import</span> countDistinct
+df.<span class="fn">groupBy</span>(<span class="st">'Outlet_Identifier'</span>).<span class="fn">agg</span>(
+    <span class="fn">countDistinct</span>(<span class="st">'Item_Type'</span>).<span class="fn">alias</span>(<span class="st">'unique_types'</span>)
+).<span class="fn">display</span>()
+
+<span class="cm"># Shorthand agg methods (no agg() needed)</span>
+df.<span class="fn">groupBy</span>(<span class="st">'Item_Type'</span>).<span class="fn">count</span>().<span class="fn">display</span>()
+df.<span class="fn">groupBy</span>(<span class="st">'Item_Type'</span>).<span class="fn">sum</span>(<span class="st">'Item_MRP'</span>).<span class="fn">display</span>()
+df.<span class="fn">groupBy</span>(<span class="st">'Item_Type'</span>).<span class="fn">mean</span>(<span class="st">'Item_MRP'</span>).<span class="fn">display</span>()
+
+<span class="cm"># collect_list vs collect_set (aggregates values into array)</span>
+data <span class="op">=</span> [(<span class="st">'user1'</span>,<span class="st">'book1'</span>),(<span class="st">'user1'</span>,<span class="st">'book2'</span>),(<span class="st">'user2'</span>,<span class="st">'book2'</span>),(<span class="st">'user2'</span>,<span class="st">'book4'</span>)]
+df_book <span class="op">=</span> spark.<span class="fn">createDataFrame</span>(data, <span class="st">'user string, book string'</span>)
+
+df_book.<span class="fn">groupBy</span>(<span class="st">'user'</span>).<span class="fn">agg</span>(<span class="fn">collect_list</span>(<span class="st">'book'</span>)).<span class="fn">display</span>()   <span class="cm"># with duplicates</span>
+df_book.<span class="fn">groupBy</span>(<span class="st">'user'</span>).<span class="fn">agg</span>(<span class="fn">collect_set</span>(<span class="st">'book'</span>)).<span class="fn">display</span>()    <span class="cm"># unique values</span>
+
+<span class="cm"># agg on entire DataFrame (no groupBy)</span>
+df.<span class="fn">agg</span>(<span class="fn">sum</span>(<span class="st">'Item_MRP'</span>), <span class="fn">avg</span>(<span class="st">'Item_Weight'</span>)).<span class="fn">display</span>()
+df.<span class="fn">describe</span>(<span class="st">'Item_MRP'</span>, <span class="st">'Item_Weight'</span>).<span class="fn">display</span>()  <span class="cm"># summary stats</span></pre></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ PIVOT -->
+    <div id="topic-pivot" class="topic">
+      <div class="section-header">
+        <div class="section-icon">🔄</div>
+        <div>
+          <div class="section-title">Pivot</div>
+          <div class="section-desc">Rotating rows into columns (cross-tab / pivot table)</div>
+        </div>
+      </div>
+
+      <div class="explain-box">
+        <div class="explain-title">📖 How pivot works</div>
+        <p>pivot() follows groupBy → pivot → agg. It turns unique values in a column into new columns, computing an aggregate for each combination.</p>
+      </div>
+
+      <div class="code-block"><pre><span class="cm"># Basic pivot — average MRP per Item_Type per Outlet_Size</span>
+df.<span class="fn">groupBy</span>(<span class="st">'Item_Type'</span>) \
+  .<span class="fn">pivot</span>(<span class="st">'Outlet_Size'</span>) \
+  .<span class="fn">agg</span>(<span class="fn">avg</span>(<span class="st">'Item_MRP'</span>)).<span class="fn">display</span>()
+
+<span class="cm"># Specify pivot values explicitly (faster — avoids a scan to find unique vals)</span>
+df.<span class="fn">groupBy</span>(<span class="st">'Item_Type'</span>) \
+  .<span class="fn">pivot</span>(<span class="st">'Outlet_Size'</span>, [<span class="st">'Small'</span>, <span class="st">'Medium'</span>, <span class="st">'High'</span>]) \
+  .<span class="fn">agg</span>(<span class="fn">avg</span>(<span class="st">'Item_MRP'</span>)).<span class="fn">display</span>()
+
+<span class="cm"># Unpivot — melt columns back to rows (PySpark 3.4+)</span>
+<span class="cm"># df.unpivot(ids, values, variableColumnName, valueColumnName)</span>
+df_pivot.<span class="fn">unpivot</span>(
+    [<span class="st">'Item_Type'</span>], [<span class="st">'Small'</span>, <span class="st">'Medium'</span>, <span class="st">'High'</span>], <span class="st">'Outlet_Size'</span>, <span class="st">'Avg_MRP'</span>
+).<span class="fn">display</span>()</pre></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ WHEN -->
+    <div id="topic-when" class="topic">
+      <div class="section-header">
+        <div class="section-icon">🔀</div>
+        <div>
+          <div class="section-title">When – Otherwise</div>
+          <div class="section-desc">Conditional logic — PySpark's equivalent of SQL CASE WHEN</div>
+        </div>
+      </div>
+
+      <div class="code-block"><pre><span class="cm"># Single condition (like IF-ELSE)</span>
+df <span class="op">=</span> df.<span class="fn">withColumn</span>(<span class="st">'veg_flag'</span>,
+    <span class="fn">when</span>(<span class="fn">col</span>(<span class="st">'Item_Type'</span>) <span class="op">==</span> <span class="st">'Meat'</span>, <span class="st">'Non-Veg'</span>)
+    .<span class="fn">otherwise</span>(<span class="st">'Veg'</span>)
+)
+
+<span class="cm"># Multiple conditions (like CASE WHEN)</span>
+df.<span class="fn">withColumn</span>(<span class="st">'veg_exp_flag'</span>,
+    <span class="fn">when</span>((<span class="fn">col</span>(<span class="st">'veg_flag'</span>) <span class="op">==</span> <span class="st">'Veg'</span>) <span class="op">&amp;</span> (<span class="fn">col</span>(<span class="st">'Item_MRP'</span>) <span class="op">&lt;</span> <span class="nm">100</span>), <span class="st">'Veg_Inexpensive'</span>)
+    .<span class="fn">when</span>((<span class="fn">col</span>(<span class="st">'veg_flag'</span>) <span class="op">==</span> <span class="st">'Veg'</span>) <span class="op">&amp;</span> (<span class="fn">col</span>(<span class="st">'Item_MRP'</span>) <span class="op">&gt;</span> <span class="nm">100</span>), <span class="st">'Veg_Expensive'</span>)
+    .<span class="fn">otherwise</span>(<span class="st">'Non_Veg'</span>)
+).<span class="fn">display</span>()
+
+<span class="cm"># Without otherwise — unmatched rows become null</span>
+df.<span class="fn">withColumn</span>(<span class="st">'high_mrp_flag'</span>,
+    <span class="fn">when</span>(<span class="fn">col</span>(<span class="st">'Item_MRP'</span>) <span class="op">&gt;</span> <span class="nm">200</span>, <span class="st">'High'</span>)
+).<span class="fn">display</span>()
+
+<span class="cm"># Combine when with isin / isNull</span>
+df.<span class="fn">withColumn</span>(<span class="st">'tier_group'</span>,
+    <span class="fn">when</span>(<span class="fn">col</span>(<span class="st">'Outlet_Location_Type'</span>).<span class="fn">isin</span>([<span class="st">'Tier 1'</span>, <span class="st">'Tier 2'</span>]), <span class="st">'Upper Tier'</span>)
+    .<span class="fn">when</span>(<span class="fn">col</span>(<span class="st">'Outlet_Location_Type'</span>).<span class="fn">isNull</span>(), <span class="st">'Unknown'</span>)
+    .<span class="fn">otherwise</span>(<span class="st">'Lower Tier'</span>)
+).<span class="fn">display</span>()</pre></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ JOINS -->
+    <div id="topic-joins" class="topic">
+      <div class="section-header">
+        <div class="section-icon">🔁</div>
+        <div>
+          <div class="section-title">Joins</div>
+          <div class="section-desc">All join types with practical examples</div>
+        </div>
+      </div>
+
+      <div class="code-block"><pre><span class="cm"># Setup</span>
+dataj1 <span class="op">=</span> [(<span class="st">'1'</span>,<span class="st">'gaur'</span>,<span class="st">'d01'</span>),(<span class="st">'2'</span>,<span class="st">'kit'</span>,<span class="st">'d02'</span>),
+          (<span class="st">'3'</span>,<span class="st">'sam'</span>,<span class="st">'d03'</span>),(<span class="st">'4'</span>,<span class="st">'tim'</span>,<span class="st">'d03'</span>),
+          (<span class="st">'5'</span>,<span class="st">'aman'</span>,<span class="st">'d05'</span>),(<span class="st">'6'</span>,<span class="st">'nad'</span>,<span class="st">'d06'</span>)]
+df1 <span class="op">=</span> spark.<span class="fn">createDataFrame</span>(dataj1, <span class="st">'emp_id STRING, emp_name STRING, dept_id STRING'</span>)
+
+dataj2 <span class="op">=</span> [(<span class="st">'d01'</span>,<span class="st">'HR'</span>),(<span class="st">'d02'</span>,<span class="st">'Marketing'</span>),
+          (<span class="st">'d03'</span>,<span class="st">'Accounts'</span>),(<span class="st">'d04'</span>,<span class="st">'IT'</span>),(<span class="st">'d05'</span>,<span class="st">'Finance'</span>)]
+df2 <span class="op">=</span> spark.<span class="fn">createDataFrame</span>(dataj2, <span class="st">'dept_id STRING, department STRING'</span>)
+
+<span class="cm"># INNER JOIN — only matching rows</span>
+df1.<span class="fn">join</span>(df2, df1[<span class="st">'dept_id'</span>] <span class="op">==</span> df2[<span class="st">'dept_id'</span>], <span class="st">'inner'</span>).<span class="fn">display</span>()
+
+<span class="cm"># LEFT JOIN — all df1 rows + matching df2</span>
+df1.<span class="fn">join</span>(df2, df1[<span class="st">'dept_id'</span>] <span class="op">==</span> df2[<span class="st">'dept_id'</span>], <span class="st">'left'</span>).<span class="fn">display</span>()
+
+<span class="cm"># RIGHT JOIN — all df2 rows + matching df1</span>
+df1.<span class="fn">join</span>(df2, df1[<span class="st">'dept_id'</span>] <span class="op">==</span> df2[<span class="st">'dept_id'</span>], <span class="st">'right'</span>).<span class="fn">display</span>()
+
+<span class="cm"># FULL OUTER JOIN — all rows from both</span>
+df1.<span class="fn">join</span>(df2, df1[<span class="st">'dept_id'</span>] <span class="op">==</span> df2[<span class="st">'dept_id'</span>], <span class="st">'outer'</span>).<span class="fn">display</span>()
+
+<span class="cm"># ANTI JOIN — df1 rows with NO match in df2 (emp with no dept)</span>
+df1.<span class="fn">join</span>(df2, df1[<span class="st">'dept_id'</span>] <span class="op">==</span> df2[<span class="st">'dept_id'</span>], <span class="st">'anti'</span>).<span class="fn">display</span>()
+
+<span class="cm"># SEMI JOIN — df1 rows that HAVE a match in df2 (no df2 columns)</span>
+df1.<span class="fn">join</span>(df2, df1[<span class="st">'dept_id'</span>] <span class="op">==</span> df2[<span class="st">'dept_id'</span>], <span class="st">'semi'</span>).<span class="fn">display</span>()
+
+<span class="cm"># CROSS JOIN — cartesian product (every row x every row)</span>
+df1.<span class="fn">crossJoin</span>(df2).<span class="fn">display</span>()
+
+<span class="cm"># Avoid duplicate column names after join</span>
+df_joined <span class="op">=</span> df1.<span class="fn">join</span>(df2, <span class="st">'dept_id'</span>, <span class="st">'inner'</span>)  <span class="cm"># same col name → single dept_id col</span>
+df_joined.<span class="fn">select</span>(<span class="st">'emp_id'</span>, <span class="st">'emp_name'</span>, <span class="st">'department'</span>).<span class="fn">display</span>()</pre></div>
+
+      <div class="compare-table">
+        <table class="compare-table">
+          <tr><th>Join Type</th><th>Rows Returned</th><th>When to Use</th></tr>
+          <tr><td>inner</td><td>Matching rows only</td><td>Most common — need data from both</td></tr>
+          <tr><td>left</td><td>All left + matches from right</td><td>Keep all left rows</td></tr>
+          <tr><td>right</td><td>All right + matches from left</td><td>Keep all right rows</td></tr>
+          <tr><td>outer/full</td><td>All rows from both</td><td>Full merge, nulls for gaps</td></tr>
+          <tr><td>anti</td><td>Left rows with NO match</td><td>Find orphaned records</td></tr>
+          <tr><td>semi</td><td>Left rows that HAVE match</td><td>Filter using another table</td></tr>
+          <tr><td>cross</td><td>Every combination</td><td>Cartesian — use with caution!</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ WINDOW -->
+    <div id="topic-window" class="topic">
+      <div class="section-header">
+        <div class="section-icon">🪟</div>
+        <div>
+          <div class="section-title">Window Functions</div>
+          <div class="section-desc">row_number, rank, dense_rank, lag, lead, running totals</div>
+        </div>
+      </div>
+
+      <div class="explain-box">
+        <div class="explain-title">📖 Window Function Pattern</div>
+        <p>Window functions compute values across a "window" of related rows without collapsing them into groups. Always requires a <strong>WindowSpec</strong> using <code>Window.partitionBy(...).orderBy(...)</code>.</p>
+      </div>
+
+      <div class="code-block"><pre><span class="kw">from</span> pyspark.sql.window <span class="kw">import</span> Window
+<span class="kw">from</span> pyspark.sql.functions <span class="kw">import</span> row_number, rank, dense_rank, lag, lead
+
+<span class="cm"># ── Ranking Functions ──────────────────────────────────────────────</span>
+
+<span class="cm"># row_number() — unique sequential number, no ties</span>
+df.<span class="fn">withColumn</span>(<span class="st">'row_num'</span>,
+    <span class="fn">row_number</span>().<span class="fn">over</span>(<span class="fn">Window</span>.<span class="fn">orderBy</span>(<span class="st">'Item_Identifier'</span>))
+).<span class="fn">display</span>()
+
+<span class="cm"># rank() — same rank for ties, skips next rank</span>
+<span class="cm"># dense_rank() — same rank for ties, no gaps</span>
+df.<span class="fn">withColumn</span>(<span class="st">'rank'</span>,       <span class="fn">rank</span>().<span class="fn">over</span>(<span class="fn">Window</span>.<span class="fn">orderBy</span>(<span class="fn">col</span>(<span class="st">'Item_MRP'</span>).<span class="fn">desc</span>()))) \
+  .<span class="fn">withColumn</span>(<span class="st">'dense_rank'</span>, <span class="fn">dense_rank</span>().<span class="fn">over</span>(<span class="fn">Window</span>.<span class="fn">orderBy</span>(<span class="fn">col</span>(<span class="st">'Item_MRP'</span>).<span class="fn">desc</span>()))).<span class="fn">display</span>()
+
+<span class="cm"># Partition by group — rank within each Item_Type</span>
+w_part <span class="op">=</span> <span class="fn">Window</span>.<span class="fn">partitionBy</span>(<span class="st">'Item_Type'</span>).<span class="fn">orderBy</span>(<span class="fn">col</span>(<span class="st">'Item_MRP'</span>).<span class="fn">desc</span>())
+df.<span class="fn">withColumn</span>(<span class="st">'rank_in_type'</span>, <span class="fn">rank</span>().<span class="fn">over</span>(w_part)).<span class="fn">display</span>()
+
+<span class="cm"># Top N per group (most useful pattern!)</span>
+df.<span class="fn">withColumn</span>(<span class="st">'rank'</span>, <span class="fn">rank</span>().<span class="fn">over</span>(w_part)) \
+  .<span class="fn">filter</span>(<span class="fn">col</span>(<span class="st">'rank'</span>) <span class="op">&lt;=</span> <span class="nm">3</span>).<span class="fn">display</span>()   <span class="cm"># top 3 per Item_Type</span>
+
+<span class="cm"># ── Lag & Lead ────────────────────────────────────────────────────</span>
+<span class="cm"># lag() — previous row value; lead() — next row value</span>
+w_ord <span class="op">=</span> <span class="fn">Window</span>.<span class="fn">orderBy</span>(<span class="st">'Item_Identifier'</span>)
+df.<span class="fn">withColumn</span>(<span class="st">'prev_MRP'</span>, <span class="fn">lag</span>(<span class="st">'Item_MRP'</span>, <span class="nm">1</span>).<span class="fn">over</span>(w_ord)) \
+  .<span class="fn">withColumn</span>(<span class="st">'next_MRP'</span>, <span class="fn">lead</span>(<span class="st">'Item_MRP'</span>, <span class="nm">1</span>).<span class="fn">over</span>(w_ord)).<span class="fn">display</span>()
+
+<span class="cm"># ── Running / Cumulative Aggregates ───────────────────────────────</span>
+<span class="cm"># Cumulative sum up to current row</span>
+df.<span class="fn">withColumn</span>(<span class="st">'cumsum'</span>,
+    <span class="fn">sum</span>(<span class="st">'Item_MRP'</span>).<span class="fn">over</span>(<span class="fn">Window</span>.<span class="fn">orderBy</span>(<span class="st">'Item_Type'</span>)
+        .<span class="fn">rowsBetween</span>(<span class="fn">Window</span>.unboundedPreceding, <span class="fn">Window</span>.currentRow))
+).<span class="fn">display</span>()
+
+<span class="cm"># Grand total in every row (full window)</span>
+df.<span class="fn">withColumn</span>(<span class="st">'total'</span>,
+    <span class="fn">sum</span>(<span class="st">'Item_MRP'</span>).<span class="fn">over</span>(<span class="fn">Window</span>.<span class="fn">orderBy</span>(<span class="st">'Item_Type'</span>)
+        .<span class="fn">rowsBetween</span>(<span class="fn">Window</span>.unboundedPreceding, <span class="fn">Window</span>.unboundedFollowing))
+).<span class="fn">display</span>()
+
+<span class="cm"># Rolling 3-row average</span>
+df.<span class="fn">withColumn</span>(<span class="st">'rolling_avg'</span>,
+    <span class="fn">avg</span>(<span class="st">'Item_MRP'</span>).<span class="fn">over</span>(<span class="fn">Window</span>.<span class="fn">orderBy</span>(<span class="st">'Item_Identifier'</span>)
+        .<span class="fn">rowsBetween</span>(<span class="op">-</span><span class="nm">2</span>, <span class="fn">Window</span>.currentRow))
+).<span class="fn">display</span>()</pre></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ UDF -->
+    <div id="topic-udf" class="topic">
+      <div class="section-header">
+        <div class="section-icon">🧩</div>
+        <div>
+          <div class="section-title">User Defined Functions (UDF)</div>
+          <div class="section-desc">Extend PySpark with custom Python logic</div>
+        </div>
+      </div>
+
+      <div class="warn-box"><div class="warn-icon">⚠️</div><p>UDFs are slow — they serialize each row to Python, apply the function, then serialize back to JVM. Use built-in PySpark functions whenever possible. For better performance, use <strong>Pandas UDFs</strong> (vectorized).</p></div>
+
+      <div class="code-block"><pre><span class="cm"># Step 1 — define a regular Python function</span>
+<span class="kw">def</span> <span class="fn">my_func</span>(x):
+    <span class="kw">return</span> x <span class="op">*</span> x
+
+<span class="cm"># Step 2 — register as UDF (specify return type!)</span>
+my_udf <span class="op">=</span> <span class="fn">udf</span>(my_func, <span class="fn">DoubleType</span>())
+
+<span class="cm"># Step 3 — use in DataFrame</span>
+df.<span class="fn">withColumn</span>(<span class="st">'mrp_squared'</span>, <span class="fn">my_udf</span>(<span class="st">'Item_MRP'</span>)).<span class="fn">display</span>()
+
+<span class="cm"># Decorator syntax (cleaner)</span>
+<span class="kw">from</span> pyspark.sql.functions <span class="kw">import</span> udf
+
+<span class="op">@</span><span class="fn">udf</span>(<span class="fn">StringType</span>())
+<span class="kw">def</span> <span class="fn">categorize_mrp</span>(mrp):
+    <span class="kw">if</span> mrp <span class="kw">is None</span>: <span class="kw">return</span> <span class="st">'Unknown'</span>
+    <span class="kw">if</span> mrp <span class="op">&lt;</span> <span class="nm">50</span>:   <span class="kw">return</span> <span class="st">'Low'</span>
+    <span class="kw">if</span> mrp <span class="op">&lt;</span> <span class="nm">150</span>:  <span class="kw">return</span> <span class="st">'Medium'</span>
+    <span class="kw">return</span> <span class="st">'High'</span>
+
+df.<span class="fn">withColumn</span>(<span class="st">'mrp_category'</span>, <span class="fn">categorize_mrp</span>(<span class="st">'Item_MRP'</span>)).<span class="fn">display</span>()
+
+<span class="cm"># Register UDF for SQL use too</span>
+spark.udf.<span class="fn">register</span>(<span class="st">'sql_categorize'</span>, <span class="fn">categorize_mrp</span>)
+spark.<span class="fn">sql</span>(<span class="st">"SELECT sql_categorize(Item_MRP) FROM my_view"</span>).<span class="fn">display</span>()
+
+<span class="cm"># ── Pandas UDF (vectorized — much faster!) ─────────────────────</span>
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">from</span> pyspark.sql.functions <span class="kw">import</span> pandas_udf
+
+<span class="op">@</span><span class="fn">pandas_udf</span>(<span class="fn">DoubleType</span>())
+<span class="kw">def</span> <span class="fn">fast_square</span>(series: pd.Series) <span class="op">-&gt;</span> pd.Series:
+    <span class="kw">return</span> series <span class="op">**</span> <span class="nm">2</span>
+
+df.<span class="fn">withColumn</span>(<span class="st">'mrp_sq'</span>, <span class="fn">fast_square</span>(<span class="st">'Item_MRP'</span>)).<span class="fn">display</span>()</pre></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ WRITING -->
+    <div id="topic-writing" class="topic">
+      <div class="section-header">
+        <div class="section-icon">📤</div>
+        <div>
+          <div class="section-title">Data Writing</div>
+          <div class="section-desc">Writing DataFrames to files, tables and databases</div>
+        </div>
+      </div>
+
+      <div class="code-block"><pre><span class="cm"># ── Write Modes ────────────────────────────────────────────────────</span>
+<span class="cm"># append   — adds to existing data</span>
+<span class="cm"># overwrite — replaces existing data</span>
+<span class="cm"># error    — raises error if data exists (default)</span>
+<span class="cm"># ignore   — silently skips if data exists</span>
+
+<span class="cm"># CSV</span>
+df.write.<span class="fn">format</span>(<span class="st">'csv'</span>) \
+    .<span class="fn">mode</span>(<span class="st">'overwrite'</span>) \
+    .<span class="fn">option</span>(<span class="st">'header'</span>, <span class="kw">True</span>) \
+    .<span class="fn">save</span>(<span class="st">'/FileStore/tables/CSV/data.csv'</span>)
+
+<span class="cm"># Parquet (recommended — compressed, columnar)</span>
+df.write.<span class="fn">format</span>(<span class="st">'parquet'</span>) \
+    .<span class="fn">mode</span>(<span class="st">'overwrite'</span>) \
+    .<span class="fn">save</span>(<span class="st">'/FileStore/tables/parquet/data'</span>)
+
+<span class="cm"># JSON</span>
+df.write.<span class="fn">format</span>(<span class="st">'json'</span>) \
+    .<span class="fn">mode</span>(<span class="st">'overwrite'</span>) \
+    .<span class="fn">save</span>(<span class="st">'/FileStore/tables/json/data'</span>)
+
+<span class="cm"># Delta (Databricks native format — ACID, time travel)</span>
+df.write.<span class="fn">format</span>(<span class="st">'delta'</span>) \
+    .<span class="fn">mode</span>(<span class="st">'overwrite'</span>) \
+    .<span class="fn">save</span>(<span class="st">'/delta/my_table'</span>)
+
+<span class="cm"># Save as Table (registered in Hive metastore)</span>
+df.write.<span class="fn">format</span>(<span class="st">'parquet'</span>) \
+    .<span class="fn">mode</span>(<span class="st">'overwrite'</span>) \
+    .<span class="fn">saveAsTable</span>(<span class="st">'my_table'</span>)
+
+<span class="cm"># Partitioned write — creates subdirectories per partition value</span>
+df.write.<span class="fn">format</span>(<span class="st">'parquet'</span>) \
+    .<span class="fn">mode</span>(<span class="st">'overwrite'</span>) \
+    .<span class="fn">partitionBy</span>(<span class="st">'Outlet_Location_Type'</span>) \
+    .<span class="fn">save</span>(<span class="st">'/FileStore/tables/partitioned/'</span>)
+
+<span class="cm"># Control output file count</span>
+df.<span class="fn">coalesce</span>(<span class="nm">1</span>).write.<span class="fn">csv</span>(<span class="st">'/output/'</span>, mode<span class="op">=</span><span class="st">'overwrite'</span>)  <span class="cm"># single file</span>
+df.<span class="fn">repartition</span>(<span class="nm">4</span>).write.<span class="fn">parquet</span>(<span class="st">'/output/'</span>)            <span class="cm"># 4 files</span></pre></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ SPARK SQL -->
+    <div id="topic-sql" class="topic">
+      <div class="section-header">
+        <div class="section-icon">🛢️</div>
+        <div>
+          <div class="section-title">Spark SQL</div>
+          <div class="section-desc">Run SQL queries on DataFrames using temporary views</div>
+        </div>
+      </div>
+
+      <div class="code-block"><pre><span class="cm"># Register as temp view (session-scoped)</span>
+df.<span class="fn">createTempView</span>(<span class="st">'my_view'</span>)
+
+<span class="cm"># createOrReplaceTempView — won't error if already exists</span>
+df.<span class="fn">createOrReplaceTempView</span>(<span class="st">'my_view'</span>)
+
+<span class="cm"># Global temp view — accessible across sessions</span>
+df.<span class="fn">createGlobalTempView</span>(<span class="st">'global_view'</span>)
+<span class="cm"># Access global: global_temp.global_view</span>
+
+<span class="cm"># Run SQL — in Databricks notebooks</span>
+<span class="op">%</span>sql
+<span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> my_view <span class="kw">WHERE</span> Item_Fat_Content <span class="op">=</span> <span class="st">'Lf'</span>
+
+<span class="cm"># Run SQL from Python</span>
+df_sql <span class="op">=</span> spark.<span class="fn">sql</span>(<span class="st">"""
+    SELECT Item_Type, Outlet_Size,
+           SUM(Item_MRP) AS Total_MRP,
+           AVG(Item_MRP) AS Avg_MRP,
+           COUNT(*) AS Record_Count
+    FROM my_view
+    WHERE Item_Fat_Content = 'Lf'
+    GROUP BY Item_Type, Outlet_Size
+    ORDER BY Total_MRP DESC
+"""</span>)
+df_sql.<span class="fn">display</span>()
+
+<span class="cm"># Complex SQL — joins, subqueries, window functions</span>
+spark.<span class="fn">sql</span>(<span class="st">"""
+    SELECT *,
+           RANK() OVER (PARTITION BY Item_Type ORDER BY Item_MRP DESC) AS mrp_rank
+    FROM my_view
+    WHERE Item_Outlet_Sales > 1000
+"""</span>).<span class="fn">display</span>()
+
+<span class="cm"># Useful catalog operations</span>
+spark.<span class="fn">catalog</span>.<span class="fn">listTables</span>()          <span class="cm"># list all tables/views</span>
+spark.<span class="fn">catalog</span>.<span class="fn">dropTempView</span>(<span class="st">'my_view'</span>)  <span class="cm"># drop temp view</span></pre></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ MISSING APIs -->
+    <div id="topic-missing" class="topic">
+      <div class="section-header">
+        <div class="section-icon">⭐</div>
+        <div>
+          <div class="section-title">Missing APIs — Added Coverage</div>
+          <div class="section-desc">Important PySpark APIs not in the original notebook</div>
+        </div>
+      </div>
+
+      <div class="sub-section">
+        <div class="sub-title">createDataFrame & Sampling</div>
+        <div class="code-block"><pre><span class="cm"># Create DataFrame from Python list</span>
+data <span class="op">=</span> [(<span class="nm">1</span>, <span class="st">'Alice'</span>, <span class="nm">30.0</span>), (<span class="nm">2</span>, <span class="st">'Bob'</span>, <span class="nm">25.5</span>)]
+df <span class="op">=</span> spark.<span class="fn">createDataFrame</span>(data, <span class="fn">StructType</span>([
+    <span class="fn">StructField</span>(<span class="st">'id'</span>, <span class="fn">IntegerType</span>()),
+    <span class="fn">StructField</span>(<span class="st">'name'</span>, <span class="fn">StringType</span>()),
+    <span class="fn">StructField</span>(<span class="st">'score'</span>, <span class="fn">DoubleType</span>())
+]))
+
+<span class="cm"># From a Pandas DataFrame</span>
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+pdf <span class="op">=</span> pd.<span class="fn">DataFrame</span>({<span class="st">'a'</span>: [<span class="nm">1</span>,<span class="nm">2</span>], <span class="st">'b'</span>: [<span class="st">'x'</span>,<span class="st">'y'</span>]})
+sdf <span class="op">=</span> spark.<span class="fn">createDataFrame</span>(pdf)
+
+<span class="cm"># Convert Spark DF → Pandas DF</span>
+pdf_back <span class="op">=</span> sdf.<span class="fn">toPandas</span>()
+
+<span class="cm"># Sampling</span>
+df.<span class="fn">sample</span>(fraction<span class="op">=</span><span class="nm">0.1</span>, seed<span class="op">=</span><span class="nm">42</span>).<span class="fn">display</span>()   <span class="cm"># ~10% sample</span>
+df.<span class="fn">sampleBy</span>(<span class="st">'Item_Type'</span>, fractions<span class="op">=</span>{<span class="st">'Meat'</span>:<span class="nm">0.5</span>, <span class="st">'Dairy'</span>:<span class="nm">0.3'</span>})  <span class="cm"># stratified</span></pre></div>
+      </div>
+
+      <div class="sub-section">
+        <div class="sub-title">Actions vs Transformations</div>
+        <div class="code-block"><pre><span class="cm"># TRANSFORMATIONS (lazy — just build a plan)</span>
+df.<span class="fn">select</span>(), df.<span class="fn">filter</span>(), df.<span class="fn">groupBy</span>(), df.<span class="fn">withColumn</span>(), df.<span class="fn">join</span>()
+
+<span class="cm"># ACTIONS (trigger actual computation)</span>
+df.<span class="fn">count</span>()          <span class="cm"># number of rows</span>
+df.<span class="fn">collect</span>()        <span class="cm"># returns all rows to driver — careful on big data!</span>
+df.<span class="fn">show</span>(<span class="nm">5</span>)          <span class="cm"># print first N rows</span>
+df.<span class="fn">display</span>()        <span class="cm"># Databricks only — rich table display</span>
+df.<span class="fn">take</span>(<span class="nm">5</span>)          <span class="cm"># returns list of first N Row objects</span>
+df.<span class="fn">head</span>(<span class="nm">5</span>)          <span class="cm"># same as take(5)</span>
+df.<span class="fn">first</span>()          <span class="cm"># returns first Row</span>
+df.write.<span class="fn">save</span>(...)  <span class="cm"># write triggers computation</span></pre></div>
+      </div>
+
+      <div class="sub-section">
+        <div class="sub-title">Caching & Persistence</div>
+        <div class="code-block"><pre><span class="cm"># Cache in memory — good for DataFrames used multiple times</span>
+df.<span class="fn">cache</span>()
+df.<span class="fn">count</span>()   <span class="cm"># trigger materialization</span>
+
+<span class="cm"># Explicit storage level</span>
+<span class="kw">from</span> pyspark <span class="kw">import</span> StorageLevel
+df.<span class="fn">persist</span>(StorageLevel.MEMORY_AND_DISK)
+
+<span class="cm"># Unpersist when done</span>
+df.<span class="fn">unpersist</span>()
+
+<span class="cm"># Check if cached</span>
+df.is_cached</pre></div>
+      </div>
+
+      <div class="sub-section">
+        <div class="sub-title">Repartition & Coalesce</div>
+        <div class="code-block"><pre><span class="cm"># repartition — shuffles data, creates N partitions</span>
+df.<span class="fn">repartition</span>(<span class="nm">10</span>)
+
+<span class="cm"># Partition by column value (good before joins/groupBy)</span>
+df.<span class="fn">repartition</span>(<span class="nm">4</span>, <span class="st">'Item_Type'</span>)
+
+<span class="cm"># coalesce — reduces partitions WITHOUT full shuffle (more efficient)</span>
+df.<span class="fn">coalesce</span>(<span class="nm">1</span>)   <span class="cm"># combine to 1 file on write</span>
+
+<span class="cm"># Check partition count</span>
+df.rdd.<span class="fn">getNumPartitions</span>()</pre></div>
+      </div>
+
+      <div class="sub-section">
+        <div class="sub-title">Map, MapPartitions (RDD-level)</div>
+        <div class="code-block"><pre><span class="cm"># Access underlying RDD</span>
+rdd <span class="op">=</span> df.rdd
+
+<span class="cm"># map — transform each row</span>
+rdd2 <span class="op">=</span> rdd.<span class="fn">map</span>(<span class="kw">lambda</span> row: (row[<span class="st">'Item_Identifier'</span>], row[<span class="st">'Item_MRP'</span>] <span class="op">*</span> <span class="nm">2</span>))
+df2 <span class="op">=</span> rdd2.<span class="fn">toDF</span>([<span class="st">'id'</span>, <span class="st">'double_mrp'</span>])
+
+<span class="cm"># flatMap — transform each row into multiple rows</span>
+rdd3 <span class="op">=</span> rdd.<span class="fn">flatMap</span>(<span class="kw">lambda</span> row: row[<span class="st">'Outlet_Type'</span>].<span class="fn">split</span>(<span class="st">' '</span>))
+
+<span class="cm"># filter at RDD level</span>
+rdd_filtered <span class="op">=</span> rdd.<span class="fn">filter</span>(<span class="kw">lambda</span> row: row[<span class="st">'Item_MRP'</span>] <span class="op">&gt;</span> <span class="nm">100</span>)</pre></div>
+      </div>
+
+      <div class="sub-section">
+        <div class="sub-title">Struct / JSON Column Functions</div>
+        <div class="code-block"><pre><span class="kw">from</span> pyspark.sql.functions <span class="kw">import</span> struct, to_json, from_json, get_json_object
+
+<span class="cm"># Create a struct column (nested object)</span>
+df.<span class="fn">withColumn</span>(<span class="st">'item_struct'</span>, <span class="fn">struct</span>(<span class="st">'Item_Identifier'</span>, <span class="st">'Item_MRP'</span>)).<span class="fn">display</span>()
+
+<span class="cm"># Convert column to JSON string</span>
+df.<span class="fn">withColumn</span>(<span class="st">'json_col'</span>, <span class="fn">to_json</span>(<span class="fn">struct</span>(<span class="st">'Item_Identifier'</span>, <span class="st">'Item_MRP'</span>))).<span class="fn">display</span>()
+
+<span class="cm"># Parse a JSON string column into struct</span>
+json_schema <span class="op">=</span> <span class="fn">StructType</span>([
+    <span class="fn">StructField</span>(<span class="st">'id'</span>, <span class="fn">StringType</span>()),
+    <span class="fn">StructField</span>(<span class="st">'price'</span>, <span class="fn">DoubleType</span>())
+])
+df.<span class="fn">withColumn</span>(<span class="st">'parsed'</span>, <span class="fn">from_json</span>(<span class="fn">col</span>(<span class="st">'json_col'</span>), json_schema)).<span class="fn">display</span>()
+
+<span class="cm"># Extract from JSON string without defining schema</span>
+df.<span class="fn">withColumn</span>(<span class="st">'item_id'</span>, <span class="fn">get_json_object</span>(<span class="fn">col</span>(<span class="st">'json_col'</span>), <span class="st">'$.id'</span>)).<span class="fn">display</span>()</pre></div>
+      </div>
+
+      <div class="sub-section">
+        <div class="sub-title">Broadcast Join (Optimization)</div>
+        <div class="code-block"><pre><span class="kw">from</span> pyspark.sql.functions <span class="kw">import</span> broadcast
+
+<span class="cm"># Use when one DF is small — avoids shuffle</span>
+df_large.<span class="fn">join</span>(<span class="fn">broadcast</span>(df_small), <span class="st">'dept_id'</span>, <span class="st">'inner'</span>).<span class="fn">display</span>()
+
+<span class="cm"># Or set threshold globally (bytes)</span>
+spark.conf.<span class="fn">set</span>(<span class="st">'spark.sql.autoBroadcastJoinThreshold'</span>, <span class="nm">10</span> <span class="op">*</span> <span class="nm">1024</span> <span class="op">*</span> <span class="nm">1024</span>)  <span class="cm"># 10 MB</span></pre></div>
+      </div>
+
+      <div class="sub-section">
+        <div class="sub-title">Math & Numeric Functions</div>
+        <div class="code-block"><pre><span class="kw">from</span> pyspark.sql.functions <span class="kw">import</span> (
+    abs, ceil, floor, round, sqrt, pow, log, exp,
+    greatest, least, rand, randn, percentile_approx
+)
+
+df.<span class="fn">withColumn</span>(<span class="st">'abs_val'</span>,  <span class="fn">abs</span>(<span class="fn">col</span>(<span class="st">'Item_MRP'</span>)))
+df.<span class="fn">withColumn</span>(<span class="st">'ceil_val'</span>, <span class="fn">ceil</span>(<span class="fn">col</span>(<span class="st">'Item_MRP'</span>)))
+df.<span class="fn">withColumn</span>(<span class="st">'floor_val'</span>,<span class="fn">floor</span>(<span class="fn">col</span>(<span class="st">'Item_MRP'</span>)))
+df.<span class="fn">withColumn</span>(<span class="st">'rounded'</span>,  <span class="fn">round</span>(<span class="fn">col</span>(<span class="st">'Item_MRP'</span>), <span class="nm">2</span>))
+df.<span class="fn">withColumn</span>(<span class="st">'sqroot'</span>,   <span class="fn">sqrt</span>(<span class="fn">col</span>(<span class="st">'Item_MRP'</span>))).<span class="fn">display</span>()
+
+<span class="cm"># Percentile</span>
+df.<span class="fn">select</span>(<span class="fn">percentile_approx</span>(<span class="st">'Item_MRP'</span>, <span class="nm">0.5</span>).<span class="fn">alias</span>(<span class="st">'median_mrp'</span>)).<span class="fn">display</span>()
+
+<span class="cm"># Random column</span>
+df.<span class="fn">withColumn</span>(<span class="st">'random'</span>, <span class="fn">rand</span>(seed<span class="op">=</span><span class="nm">42</span>)).<span class="fn">display</span>()</pre></div>
+      </div>
+
+    </div><!-- end missing -->
+
+    <div class="content-footer">⚡ PySpark Complete Tutorial · All major APIs covered · Toggle topics from the sidebar</div>
+
+  </div><!-- end main -->
+</div><!-- end layout -->
+
+<script>
+function showTopic(id) {
+  document.querySelectorAll('.topic').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const el = document.getElementById('topic-' + id);
+  if (el) el.classList.add('active');
+  event.currentTarget.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
